@@ -3,36 +3,73 @@
 A static, three-column game-offset index for GitHub Pages. The interface uses
 the self-hosted Minecraftia pixel font; offset names, values, groups, and other
 code-like data stay monospace. The homepage includes instant game search in the
-header.
+header, branded 3D cards that follow the cursor, and full-database downloads on
+every game page.
 
 ## Live data
 
-The site reads the public KittyHook API at runtime:
+The site reads two public sources at runtime:
 
-- Catalog: `https://offsets.kittyhook.vip/api/games`
-- Offsets: `https://offsets.kittyhook.vip/games/<slug>/offsets.json`
+- **KittyHook** - `https://offsets.kittyhook.vip/api/games` for the catalog and
+  `https://offsets.kittyhook.vip/games/<slug>/offsets.json` for offsets.
+- **Dumpspace** - `Games/GameList.json` plus the per-game
+  `OffsetsInfo.json.gz`, `ClassesInfo.json.gz`, and `StructsInfo.json.gz` files
+  under `https://raw.githubusercontent.com/Spuckwaffel/dumpspace/refs/heads/main/`.
 
-No offsets are bundled in this repository. The homepage reads the catalog to
+No offsets are bundled in this repository. The homepage reads both catalogs to
 show a `LATEST` marker (an update within 14 days) or the last update date, and
-each game page fetches its own JSON dump.
+each game page fetches its own dump. Dumpspace gzip files are decompressed in the
+browser with `DecompressionStream`.
 
 The normalizer flattens every dump into readable sections. Nested schemas are
-split into smaller groups, and large groups render in batches so a multi-megabyte
-dump such as Deadlock stays responsive.
+split into smaller groups, and large groups mount 250 rows at a time, so
+multi-megabyte dumps such as Deadlock, Delta Force, or The Finals stay responsive.
+Dumpspace classes and structs are merged into `Classes` and `Structs` sections
+alongside the game's general offsets.
 
 ## Catalog
 
-Every game currently returned by KittyHook lives in
-[`assets/js/config.js`](assets/js/config.js):
+The curated catalog lives in [`assets/js/config.js`](assets/js/config.js):
 
 ```js
-{ slug: "rust", name: "Rust", icon: "assets/icons/rust.png" }
+{ slug: "rust", name: "Rust", icon: "assets/icons/rust.png", colors: ["#d94f32", "#7a2418"] }
 ```
 
-The homepage also compares the live catalog against that list. Any new KittyHook
-game is appended automatically with a lettermark icon, so the index keeps up
-without a code change. Adding a custom transparent icon and an `iconWide` flag
-for a wordmark is optional.
+- `games` lists the 13 KittyHook titles with local icons and brand colors.
+- `dumpspaceGames` is an allowlist of 34 popular Dumpspace titles. Each entry
+  can provide a display name, one or more `match` names, and brand `colors`.
+  Only these games appear; the rest of Dumpspace's catalog stays hidden.
+- Matching is case- and punctuation-insensitive. Platform variants (Steam,
+  Epic, PTB, Game Pass) merge into one card using the newest upload, while the
+  other directories remain as fallbacks if the newest dump is incomplete.
+
+Any new KittyHook game is appended automatically with a lettermark icon, so the
+index keeps up without a code change. Adding a custom transparent icon and an
+`iconWide` flag for a wordmark is optional.
+
+## Downloads
+
+Every game page with offsets has a **Download** menu that builds the complete
+database in the browser:
+
+| Format | Contents |
+| --- | --- |
+| `.h` | `#pragma once`, typed `k_*` constants, and a `kEntries` table |
+| `.cpp` | The same constants plus a namespaced `find()` helper |
+| `.json` | Game metadata and every section/offset pair |
+| `.txt` | Human-readable `[Section]` blocks |
+| `.csv` | `section,name,value` rows for spreadsheets |
+
+Files are named `<game-slug>-offsets.<ext>`. C++ identifiers are sanitized and
+deduplicated, so large dumps still produce valid constants. The exported file
+always contains the full database, not just the visible 250-row chunk.
+
+## Card interaction
+
+Game cards use each title's brand colors for gradients, borders, status dots,
+and masked logos. On devices with a fine pointer, moving the cursor across a
+card tilts it in 3D and moves a soft glare highlight. The effect is disabled for
+touch input and when the user prefers reduced motion.
 
 ## Preview locally
 
@@ -75,9 +112,9 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── icons/                  Transparent game icons
 │   ├── favicon.png             Page-tab icon
 │   └── js/
-│       ├── config.js           Curated catalog
-│       ├── api.js              KittyHook client and normalizer
-│       └── site.js             Rendering, search, and copy
+│       ├── config.js           Curated catalog, allowlist, and brand colors
+│       ├── api.js              KittyHook + Dumpspace clients and normalizer
+│       └── site.js             Rendering, search, tilt, and downloads
 ├── .github/workflows/pages.yml GitHub Pages deployment
 └── site.webmanifest
 ```
@@ -93,12 +130,16 @@ Custom domain** and point the DNS records at GitHub Pages.
 - **Wardogs** - wolf mark cropped from the official logo
 - **Retrac** - local lettermark
 
-Game names, logos, and trademarks belong to their respective owners. This
-project is not affiliated with any game developer or publisher.
+Dumpspace titles use their brand gradients and a lettermark generated from the
+game name. Game names, logos, and trademarks belong to their respective owners.
+This project is not affiliated with any game developer or publisher.
 
 ## Notes
 
 - Offsets change with every game update. A dated dump is a reference, not a
   guarantee.
-- The `LATEST` marker is based on the API timestamp, not on a verified patch
-  check.
+- The `LATEST` marker is based on the API or Dumpspace upload timestamp, not on
+  a verified patch check.
+- Dumpspace class and struct data is large (often tens of thousands of fields).
+  Opening a game page can therefore download several megabytes before the
+  database and download menu are ready.

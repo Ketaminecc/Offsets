@@ -1,6 +1,6 @@
 /*
  * Ketamine.cc
- * KittyHook API client and offset normalizer.
+ * KittyHook and Dumpspace API client and offset normalizer.
  *
  * The dumps are nested differently from game to game, so every response is
  * flattened into a list of code-like leaves and then grouped into readable
@@ -13,6 +13,18 @@
 
   const config = window.KETAMINE_CONFIG || {};
   const API_BASE = String(config.apiBase || "https://offsets.kittyhook.vip").replace(/\/+$/, "") + "/";
+  const DUMPSPACE_BASE =
+    String(config.dumpspaceBase || "https://raw.githubusercontent.com/Spuckwaffel/dumpspace/refs/heads/main/").replace(
+      /\/+$/,
+      ""
+    ) + "/";
+  const DUMPSPACE_ENGINES = {
+    "Unreal-Engine-5": "UE5",
+    "Unreal-Engine-4": "UE4",
+    "Unreal-Engine-3": "UE3",
+    "Unity-Engine": "Unity",
+    "Source-Engine": "Source"
+  };
 
   const META_KEYS = new Set([
     "game",
@@ -41,6 +53,60 @@
     return new URL(String(path).replace(/^\/+/, ""), API_BASE).href;
   }
 
+  function canonicalName(value) {
+    return String(value || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/\b(?:chapter|season)\s+\d+\b/g, " ")
+      .replace(/\b(?:client|gamepass|game pass|epic|steam|android|ios)\b/g, " ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function msToIso(value) {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? new Date(number).toISOString() : "";
+  }
+
+  function dumpspaceAllowList() {
+    const allowed = new Map();
+    const definitions = Array.isArray(config.dumpspaceGames) ? config.dumpspaceGames : [];
+
+    for (const item of definitions) {
+      const definition = typeof item === "string" ? { name: item } : item;
+      if (!definition || typeof definition !== "object") continue;
+
+      const fallback = Array.isArray(definition.match) ? definition.match[0] : definition.match;
+      const name = String(definition.name || fallback || "").trim();
+      const key = canonicalName(name);
+      if (!name || !key) continue;
+
+      const matches = Array.isArray(definition.match)
+        ? definition.match
+        : definition.match
+          ? [definition.match]
+          : [name];
+
+      for (const match of matches) {
+        const matchKey = canonicalName(match);
+        if (!matchKey) continue;
+
+        allowed.set(matchKey, {
+          key,
+          name,
+          colors: definition.colors,
+          icon: definition.icon,
+          iconWide: definition.iconWide
+        });
+      }
+    }
+
+    return allowed;
+  }
+
   async function fetchJSON(url) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 30000);
@@ -52,10 +118,37 @@
       });
 
       if (!response.ok) {
-        throw new Error(`${url} returned HTTP ${response.status}`);
+        const error = new Error(`${url} returned HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
       }
 
       return await response.json();
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  async function fetchGzipJSON(url) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 60000);
+
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+
+      if (!response.ok) {
+        const error = new Error(`${url} returned HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+
+      if (typeof DecompressionStream !== "function") {
+        throw new Error("This browser cannot decompress Dumpspace dumps.");
+      }
+
+      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+      const text = await new Response(stream).text();
+      return JSON.parse(text);
     } finally {
       window.clearTimeout(timer);
     }
@@ -113,7 +206,7 @@
 
         if (isRoot && META_KEYS.has(normalizedKey)) continue;
         if (isRoot && normalizedKey === "offsets" && hasCategories) continue;
-        if (isRoot && normalizedKey === "classes" && hasOffsets) continue;
+        if (isRoot && normalizedKey === "classes" && hasOffsets && !isObject(value)) continue;
 
         if (path.length === 0 && key.includes("::")) {
           const separator = key.indexOf("::");
@@ -236,6 +329,7 @@
       sections,
       total,
       build: readMeta(raw, "Build") || extra.build || "",
+      engine: readMeta(raw, "Engine") || extra.engine || "",
       updatedAt:
         readMeta(raw, "UpdatedAt") ||
         readMeta(raw, "Updated_At") ||
@@ -245,7 +339,7 @@
     };
   }
 
-  async function loadCatalog() {
+  async function loadKittyCatalog() {
     const payload = await fetchJSON(resolvePath("/api/games"));
     const games = Array.isArray(payload && payload.games) ? payload.games : [];
 
@@ -255,6 +349,7 @@
       build: String(game.build || ""),
       updatedAt: String(game.updated_at || ""),
       offsetCount: Number(game.offset_count) || 0,
+      source: "kittyhook",
       endpoint:
         game && game.endpoints && typeof game.endpoints.json === "string"
           ? game.endpoints.json
@@ -262,7 +357,201 @@
     }));
   }
 
+  async function loadDumpspaceCatalog() {
+    const allowed = dumpspaceAllowList();
+    if (!allowed.size) return [];
+
+    const payload = await fetchJSON(DUMPSPACE_BASE + "Games/GameList.json");
+    const games = Array.isArray(payload && payload.games) ? payload.games : [];
+    const byName = new Map();
+
+    for (const game of games) {
+      if (!game || typeof game !== "object") continue;
+
+      const name = String(game.name || "").trim();
+      const location = String(game.location || "").trim();
+      const engineFolder = String(game.engine || "").trim();
+      const hash = String(game.hash || "").trim().toLowerCase();
+      if (!name || !location || !engineFolder || !/^[a-z0-9]{4,64}$/i.test(hash)) continue;
+
+      const match = allowed.get(canonicalName(name));
+      if (!match) continue;
+
+      const uploaded = Number(game.uploaded) || 0;
+      const directory = `Games/${engineFolder}/${encodeURIComponent(location)}/`;
+      const engine = DUMPSPACE_ENGINES[engineFolder] || engineFolder;
+      let entry = byName.get(match.key);
+
+      if (!entry) {
+        entry = {
+          slug: `ds-${hash}`,
+          name: match.name,
+          colors: match.colors,
+          icon: match.icon,
+          iconWide: match.iconWide,
+          engine,
+          uploaded,
+          directory,
+          directories: [directory]
+        };
+        byName.set(match.key, entry);
+        continue;
+      }
+
+      if (!entry.directories.includes(directory)) entry.directories.push(directory);
+
+      if (uploaded >= entry.uploaded) {
+        entry.slug = `ds-${hash}`;
+        entry.name = match.name;
+        entry.colors = match.colors;
+        entry.icon = match.icon;
+        entry.iconWide = match.iconWide;
+        entry.engine = engine;
+        entry.uploaded = uploaded;
+        entry.directory = directory;
+        entry.directories = [directory, ...entry.directories.filter((item) => item !== directory)];
+      }
+    }
+
+    return Array.from(byName.values())
+      .map((entry) => ({
+        slug: entry.slug,
+        name: entry.name,
+        build: "",
+        updatedAt: msToIso(entry.uploaded),
+        offsetCount: 0,
+        source: "dumpspace",
+        engine: entry.engine,
+        colors: entry.colors,
+        icon: entry.icon,
+        iconWide: entry.iconWide,
+        directory: entry.directory,
+        directories: entry.directories
+      }))
+      .sort((first, second) => first.name.localeCompare(second.name));
+  }
+
+  async function loadCatalog() {
+    const [kittyResult, dumpspaceResult] = await Promise.allSettled([
+      loadKittyCatalog(),
+      loadDumpspaceCatalog()
+    ]);
+
+    if (kittyResult.status === "rejected" && dumpspaceResult.status === "rejected") {
+      throw kittyResult.reason || dumpspaceResult.reason;
+    }
+
+    const base = kittyResult.status === "fulfilled" ? kittyResult.value : [];
+    const extras = dumpspaceResult.status === "fulfilled" ? dumpspaceResult.value : [];
+    const seen = new Set();
+
+    for (const game of (Array.isArray(config.games) ? config.games : []).concat(base)) {
+      const key = canonicalName(game.name);
+      if (key) seen.add(key);
+    }
+
+    return base.concat(
+      extras.filter((game) => {
+        const key = canonicalName(game.name);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+    );
+  }
+
+  function parseDumpspaceClasses(payload) {
+    const values = {};
+
+    for (const entry of Array.isArray(payload && payload.data) ? payload.data : []) {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+
+      const className = Object.keys(entry)[0];
+      const members = entry[className];
+      if (!className || !Array.isArray(members)) continue;
+
+      for (const member of members) {
+        if (!member || typeof member !== "object" || Array.isArray(member)) continue;
+
+        const memberName = Object.keys(member)[0];
+        if (!memberName || memberName.startsWith("__")) continue;
+
+        const info = member[memberName];
+        if (!Array.isArray(info) || info.length < 2) continue;
+
+        const offset = Number(info[1]);
+        if (!Number.isFinite(offset)) continue;
+
+        values[`${className}.${memberName}`] = offset;
+      }
+    }
+
+    return values;
+  }
+
+  async function loadDumpspaceOffsets(meta) {
+    const directories =
+      Array.isArray(meta.directories) && meta.directories.length
+        ? meta.directories
+        : meta.directory
+          ? [meta.directory]
+          : [];
+    let lastError = null;
+    let raw = null;
+    let usedDirectory = "";
+
+    for (const directory of directories) {
+      try {
+        raw = await fetchGzipJSON(DUMPSPACE_BASE + directory + "OffsetsInfo.json.gz");
+        usedDirectory = directory;
+        break;
+      } catch (error) {
+        lastError = error;
+        if (error.status !== 404) throw error;
+      }
+    }
+
+    if (!raw) throw lastError || new Error("No Dumpspace offsets were published for this game.");
+
+    const [classesPayload, structsPayload] = await Promise.all([
+      fetchGzipJSON(DUMPSPACE_BASE + usedDirectory + "ClassesInfo.json.gz").catch(() => null),
+      fetchGzipJSON(DUMPSPACE_BASE + usedDirectory + "StructsInfo.json.gz").catch(() => null)
+    ]);
+    const classes = parseDumpspaceClasses(classesPayload);
+    const structs = parseDumpspaceClasses(structsPayload);
+    const values = {};
+
+    for (const item of Array.isArray(raw.data) ? raw.data : []) {
+      if (!Array.isArray(item) || item.length < 2) continue;
+
+      const name = String(item[0] || "").trim();
+      if (!name) continue;
+
+      const value = item[1];
+      if (/^(?:INDEX_|Dumper$)/i.test(name) || typeof value !== "number" || !Number.isFinite(value)) {
+        values[name] = String(value);
+      } else {
+        values[name] = `0x${Math.trunc(value).toString(16).toUpperCase()}`;
+      }
+    }
+
+    const updatedAt = msToIso(raw.updated_at) || meta.updatedAt || "";
+    const dump = { Offsets: values };
+
+    if (Object.keys(classes).length) dump.Classes = classes;
+    if (Object.keys(structs).length) dump.Structs = structs;
+
+    return normalizeOffsets(dump, {
+      name: meta.name,
+      updatedAt,
+      build: "",
+      engine: meta.engine || ""
+    });
+  }
+
   async function loadOffsets(slug, endpoint, meta) {
+    if (meta && meta.source === "dumpspace") return loadDumpspaceOffsets(meta);
+
     const path = endpoint || `/games/${encodeURIComponent(slug)}/offsets.json`;
     const raw = await fetchJSON(resolvePath(path));
     return normalizeOffsets(raw, meta);

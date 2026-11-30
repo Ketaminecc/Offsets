@@ -29,7 +29,11 @@
     copy: `
       <rect x="9" y="9" width="10" height="10" rx="2"></rect>
       <path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>`,
-    check: `<path d="m5 12.5 4.2 4.2L19 7"></path>`
+    check: `<path d="m5 12.5 4.2 4.2L19 7"></path>`,
+    download: `
+      <path d="M12 3v12"></path>
+      <path d="m7 10 5 5 5-5"></path>
+      <path d="M5 21h14"></path>`
   };
 
   function icon(name, className) {
@@ -106,9 +110,64 @@
     return value.replace(/^build\s+/i, "");
   }
 
+  function hashString(value) {
+    let hash = 2166136261;
+    const text = String(value || "");
+
+    for (let index = 0; index < text.length; index += 1) {
+      hash ^= text.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+
+    return hash >>> 0;
+  }
+
+  function hslToHex(hue, saturation, lightness) {
+    const s = saturation / 100;
+    const l = lightness / 100;
+    const chroma = s * Math.min(l, 1 - l);
+    const channel = (offset) => {
+      const k = (offset + hue / 30) % 12;
+      const value = l - chroma * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1)));
+      return Math.round(255 * value).toString(16).padStart(2, "0");
+    };
+
+    return `#${channel(0)}${channel(8)}${channel(4)}`;
+  }
+
+  function brandColors(game) {
+    const configured = Array.isArray(game && game.colors)
+      ? game.colors.filter((color) => typeof color === "string" && color.trim())
+      : [];
+
+    if (configured.length >= 2) return [configured[0], configured[1]];
+    if (configured.length === 1) return [configured[0], configured[0]];
+
+    const hue = hashString(`${(game && game.name) || ""} ${(game && game.slug) || ""}`) % 360;
+    return [hslToHex(hue, 66, 58), hslToHex((hue + 42) % 360, 70, 42)];
+  }
+
+  function hexToRgbTriplet(hex) {
+    const value = String(hex || "").trim().replace(/^#/, "");
+    const full = value.length === 3 ? value.split("").map((char) => char + char).join("") : value;
+    if (!/^[0-9a-f]{6}$/i.test(full)) return "221, 51, 69";
+
+    return [0, 2, 4].map((index) => parseInt(full.slice(index, index + 2), 16)).join(", ");
+  }
+
+  function brandStyle(game) {
+    const [first, second] = brandColors(game);
+    return `--brand-a:${first};--brand-b:${second};--brand-a-rgb:${hexToRgbTriplet(first)};--brand-b-rgb:${hexToRgbTriplet(second)};`;
+  }
+
   function fallbackIcon(name) {
-    const letter = (String(name || "?").match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="55" text-anchor="middle" dominant-baseline="middle" font-family="Arial Black, Impact, sans-serif" font-size="76" font-weight="900" fill="#fff">${letter}</text></svg>`;
+    const words = String(name || "?")
+      .replace(/[^A-Za-z0-9 ]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+    const letters = (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toUpperCase();
+    const size = letters.length > 1 ? 54 : 76;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="55" text-anchor="middle" dominant-baseline="middle" font-family="Arial Black, Impact, sans-serif" font-size="${size}" font-weight="900" fill="#fff">${letters}</text></svg>`;
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
   }
 
@@ -225,12 +284,267 @@
   }
 
   /* ------------------------------------------------------------------------
+     Downloads
+     ---------------------------------------------------------------------- */
+
+  function fileBaseName(game) {
+    const text = String(game.name || game.slug || "offsets")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .toLowerCase();
+
+    return `${text || "game"}-offsets`;
+  }
+
+  function cppString(value) {
+    return `"${String(value)
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/\r/g, "\\r")
+      .replace(/\n/g, "\\n")
+      .replace(/\t/g, "\\t")}"`;
+  }
+
+  function cppNamespace(game) {
+    const text = String(game.name || game.slug || "game")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .toLowerCase();
+
+    return `${/^[0-9]/.test(text) ? "game_" : ""}${text || "game"}_offsets`;
+  }
+
+  function cppIdentifier(section, field, used) {
+    const raw = `${section === "General" ? "" : `${section}_`}${field}`
+      .replace(/[^A-Za-z0-9]+/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    let base = `k_${raw || "value"}`;
+    if (base.length > 110) base = base.slice(0, 110);
+
+    let identifier = base;
+    let suffix = 2;
+
+    while (used.has(identifier)) {
+      identifier = `${base}_${suffix}`;
+      suffix += 1;
+    }
+
+    used.add(identifier);
+    return identifier;
+  }
+
+  function isNumericValue(value) {
+    return /^(?:0x[0-9a-f]+|\d+)$/i.test(String(value));
+  }
+
+  function downloadBanner(game, meta, prefix) {
+    return [
+      `${prefix} ${game.name} offsets`,
+      `${prefix} Build: ${meta.build || "unknown"}`,
+      `${prefix} Updated: ${meta.updatedAt || "unknown"}`,
+      `${prefix} Engine: ${meta.engine || "unknown"}`,
+      `${prefix} Source: ${meta.source}`,
+      `${prefix} Offsets: ${formatCount(meta.count)}`,
+      `${prefix} Generated by Ketamine.cc`
+    ];
+  }
+
+  function cppDownload(game, result, meta, isSource) {
+    const namespace = cppNamespace(game);
+    const used = new Set();
+    const lines = downloadBanner(game, meta, "//");
+
+    lines.push(isSource ? "" : "#pragma once");
+    lines.push("#include <array>", "#include <cstdint>", "#include <string_view>", "");
+    lines.push(`namespace ${namespace} {`, "");
+
+    for (const section of result.sections) {
+      lines.push(`// ${section.title}`);
+
+      for (const field of section.fields) {
+        const identifier = cppIdentifier(section.title, field.name, used);
+
+        if (isNumericValue(field.value)) {
+          lines.push(`inline constexpr std::uintptr_t ${identifier} = ${field.value};`);
+        } else if (field.value === "true" || field.value === "false") {
+          lines.push(`inline constexpr bool ${identifier} = ${field.value};`);
+        } else {
+          lines.push(`inline constexpr std::string_view ${identifier} = ${cppString(field.value)};`);
+        }
+      }
+
+      lines.push("");
+    }
+
+    lines.push(
+      "struct Entry {",
+      "  std::string_view group;",
+      "  std::string_view name;",
+      "  std::string_view value;",
+      "};",
+      "",
+      `inline constexpr std::array<Entry, ${meta.count}> kEntries = {{`
+    );
+
+    for (const section of result.sections) {
+      for (const field of section.fields) {
+        lines.push(
+          `  {${cppString(section.title)}, ${cppString(field.name)}, ${cppString(field.value)}},`
+        );
+      }
+    }
+
+    lines.push("}};", "");
+
+    if (isSource) {
+      lines.push(
+        "inline const Entry* find(std::string_view group, std::string_view name) {",
+        "  for (const auto& entry : kEntries) {",
+        "    if (entry.group == group && entry.name == name) return &entry;",
+        "  }",
+        "",
+        "  return nullptr;",
+        "}"
+      );
+    }
+
+    lines.push("", `} // namespace ${namespace}`, "");
+    return lines.join("\n");
+  }
+
+  function jsonDownload(game, result, meta) {
+    return JSON.stringify(
+      {
+        game: game.name,
+        slug: game.slug,
+        source: meta.source,
+        build: meta.build || null,
+        updatedAt: meta.updatedAt || null,
+        engine: meta.engine || null,
+        count: meta.count,
+        sections: result.sections.map((section) => ({
+          name: section.title,
+          offsets: section.fields.map((field) => ({ name: field.name, value: field.value }))
+        }))
+      },
+      null,
+      2
+    );
+  }
+
+  function textDownload(game, result, meta) {
+    const lines = downloadBanner(game, meta, "#");
+    lines.push("");
+
+    for (const section of result.sections) {
+      lines.push(`[${section.title}]`);
+      for (const field of section.fields) {
+        lines.push(`${field.name} = ${field.value}`);
+      }
+      lines.push("");
+    }
+
+    return lines.join("\n");
+  }
+
+  function csvCell(value) {
+    return `"${String(value).replace(/"/g, '""')}"`;
+  }
+
+  function csvDownload(result) {
+    const lines = ["section,name,value"];
+
+    for (const section of result.sections) {
+      for (const field of section.fields) {
+        lines.push(`${csvCell(section.title)},${csvCell(field.name)},${csvCell(field.value)}`);
+      }
+    }
+
+    return lines.join("\r\n");
+  }
+
+  function buildDownload(format, game, result, meta) {
+    const base = fileBaseName(game);
+
+    switch (format) {
+      case "h":
+        return {
+          name: `${base}.h`,
+          mime: "text/x-c++hdr",
+          content: cppDownload(game, result, meta, false)
+        };
+      case "cpp":
+        return {
+          name: `${base}.cpp`,
+          mime: "text/x-c++src",
+          content: cppDownload(game, result, meta, true)
+        };
+      case "json":
+        return {
+          name: `${base}.json`,
+          mime: "application/json",
+          content: jsonDownload(game, result, meta)
+        };
+      case "txt":
+        return {
+          name: `${base}.txt`,
+          mime: "text/plain",
+          content: textDownload(game, result, meta)
+        };
+      case "csv":
+        return {
+          name: `${base}.csv`,
+          mime: "text/csv",
+          content: csvDownload(result)
+        };
+      default:
+        return null;
+    }
+  }
+
+  function saveDownload(file) {
+    const blob = new Blob([file.content], { type: `${file.mime};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = file.name;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function downloadMenuMarkup() {
+    return `
+      <details class="download-menu" data-download-menu>
+        <summary class="download-button">
+          ${icon("download")}
+          <span>Download</span>
+        </summary>
+        <div class="download-options">
+          <button type="button" data-download="h"><code>.h</code><span>C++ header</span></button>
+          <button type="button" data-download="cpp"><code>.cpp</code><span>C++ source</span></button>
+          <button type="button" data-download="json"><code>.json</code><span>JSON data</span></button>
+          <button type="button" data-download="txt"><code>.txt</code><span>Plain text</span></button>
+          <button type="button" data-download="csv"><code>.csv</code><span>Spreadsheet</span></button>
+        </div>
+      </details>`;
+  }
+
+  /* ------------------------------------------------------------------------
      Home
      ---------------------------------------------------------------------- */
 
   function gameCardMarkup(game) {
     return `
-      <a class="game-card" href="${gameUrl(game)}" data-game-card="${escapeAttr(game.slug)}" data-search="${escapeAttr(normalize(`${game.name} ${game.slug}`))}">
+      <a class="game-card" href="${gameUrl(game)}" data-game-card="${escapeAttr(game.slug)}" data-search="${escapeAttr(normalize(`${game.name} ${game.slug}`))}" style="${escapeAttr(brandStyle(game))}">
         <span class="game-card-top">
           <span class="game-card-title">${escapeHTML(game.name)}<span class="sr-only"> offsets</span></span>
           <span class="game-card-status" data-card-status hidden></span>
@@ -266,7 +580,10 @@
     const input = $("#game-search");
     const empty = $("[data-grid-empty]");
     const cards = new Map();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     let query = input ? input.value : "";
+    let tiltCard = null;
 
     function applyFilter() {
       const needle = normalize(query);
@@ -279,6 +596,11 @@
         if (matches) visible += 1;
       });
 
+      if (tiltCard && tiltCard.hidden) {
+        resetTilt(tiltCard);
+        tiltCard = null;
+      }
+
       if (empty) empty.hidden = visible > 0 || !needle;
     }
 
@@ -288,9 +610,54 @@
       });
     }
 
+    function resetTilt(card) {
+      if (!card) return;
+      card.classList.remove("is-tilting");
+      card.style.removeProperty("--rx");
+      card.style.removeProperty("--ry");
+      card.style.removeProperty("--mx");
+      card.style.removeProperty("--my");
+    }
+
+    function handleTiltMove(event) {
+      if (!finePointer.matches || reducedMotion.matches || event.pointerType === "touch") return;
+
+      const card = event.target instanceof Element ? event.target.closest(".game-card") : null;
+      if (!card || card.hidden) {
+        resetTilt(tiltCard);
+        tiltCard = null;
+        return;
+      }
+
+      if (card !== tiltCard) {
+        resetTilt(tiltCard);
+        tiltCard = card;
+        card.classList.add("is-tilting");
+      }
+
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      const rotateX = (0.5 - y) * 9;
+      const rotateY = (x - 0.5) * 11;
+
+      card.style.setProperty("--rx", `${rotateX.toFixed(2)}deg`);
+      card.style.setProperty("--ry", `${rotateY.toFixed(2)}deg`);
+      card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    }
+
     grid.innerHTML = GAMES.map(gameCardMarkup).join("");
     registerCards();
     applyFilter();
+
+    grid.addEventListener("pointermove", handleTiltMove);
+    grid.addEventListener("pointerleave", () => {
+      resetTilt(tiltCard);
+      tiltCard = null;
+    });
 
     if (input) {
       input.addEventListener("input", () => {
@@ -332,7 +699,9 @@
                 return gameCardMarkup({
                   slug: game.slug,
                   name,
-                  icon: fallbackIcon(name)
+                  icon: game.icon || fallbackIcon(name),
+                  iconWide: !!game.iconWide,
+                  colors: game.colors
                 });
               })
               .join("")
@@ -454,12 +823,18 @@
     }
   }
 
-  function renderMeta(build, updated, total) {
+  function renderMeta(build, updated, total, engine) {
     const parts = [];
 
     if (build) {
       parts.push(
         `<span class="meta-item"><span class="meta-label">Build</span> <code>${escapeHTML(build)}</code></span>`
+      );
+    }
+
+    if (engine) {
+      parts.push(
+        `<span class="meta-item"><span class="meta-label">Engine</span> <span>${escapeHTML(engine)}</span></span>`
       );
     }
 
@@ -478,6 +853,7 @@
 
   function renderGame(root, game, result, catalogEntry) {
     const build = cleanBuild(result.build || (catalogEntry && catalogEntry.build) || "");
+    const engine = result.engine || (catalogEntry && catalogEntry.engine) || game.engine || "";
     const updatedAt = result.updatedAt || (catalogEntry && catalogEntry.updatedAt) || "";
     const updated = parseDate(updatedAt);
     const status = gameStatus(updatedAt);
@@ -488,6 +864,7 @@
         ? `UPDATED ${shortDate.format(updated).toUpperCase()}`
         : "";
     const total = result.total;
+    const sections = result.sections;
 
     document.title = `${game.name} offsets - Ketamine.cc`;
 
@@ -500,12 +877,12 @@
     }
 
     root.innerHTML = `
-      <section class="game-hero" aria-labelledby="game-title">
+      <section class="game-hero" aria-labelledby="game-title" style="${escapeAttr(brandStyle(game))}">
         <span class="game-hero-icon${game.iconWide ? " is-wide" : ""}" style="--game-icon:url('${escapeAttr(iconUrl(game))}')" aria-hidden="true"></span>
         <div class="game-hero-copy">
           ${statusText ? `<span class="status-pill ${latest ? "is-latest" : "is-stale"}"><span class="status-dot" aria-hidden="true"></span>${escapeHTML(statusText)}</span>` : ""}
           <h1 id="game-title">${escapeHTML(game.name)}</h1>
-          <p class="game-meta">${renderMeta(build, updated, total)}</p>
+          <p class="game-meta">${renderMeta(build, updated, total, engine)}</p>
         </div>
       </section>
 
@@ -516,6 +893,7 @@
           <input id="offset-search" type="search" placeholder="Search offsets..." autocomplete="off" spellcheck="false">
         </label>
         <span class="game-count" data-game-count>${escapeHTML(formatCount(total))} OFFSETS</span>
+        ${sections.length ? downloadMenuMarkup() : ""}
       </div>
 
       <div class="search-results" data-search-results hidden></div>
@@ -525,7 +903,41 @@
     const searchResults = $("[data-search-results]", root);
     const groupList = $("[data-group-list]", root);
     const count = $("[data-game-count]", root);
-    const sections = result.sections;
+    const downloadMenu = $("[data-download-menu]", root);
+
+    if (downloadMenu) {
+      const meta = {
+        build,
+        updatedAt: updated ? updated.toISOString() : "",
+        engine,
+        source: game.source || (String(game.slug).startsWith("ds-") ? "dumpspace" : "kittyhook"),
+        count: total
+      };
+
+      $$("[data-download]", downloadMenu).forEach((button) => {
+        button.addEventListener("click", () => {
+          const file = buildDownload(button.getAttribute("data-download"), game, result, meta);
+          if (!file) return;
+
+          saveDownload(file);
+          downloadMenu.open = false;
+          showToast(`Downloaded ${file.name}`);
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!downloadMenu.open) return;
+        if (event.target instanceof Node && !downloadMenu.contains(event.target)) {
+          downloadMenu.open = false;
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && downloadMenu.open) {
+          downloadMenu.open = false;
+        }
+      });
+    }
 
     if (!sections.length) {
       groupList.innerHTML = `
@@ -721,7 +1133,13 @@
         const liveGame = {
           slug: entry.slug,
           name,
-          icon: fallbackIcon(name)
+          icon: entry.icon || fallbackIcon(name),
+          iconWide: !!entry.iconWide,
+          colors: entry.colors,
+          source: entry.source,
+          engine: entry.engine,
+          directory: entry.directory,
+          directories: entry.directories
         };
 
         document.title = `${name} offsets - Ketamine.cc`;
