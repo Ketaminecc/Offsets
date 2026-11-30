@@ -1,0 +1,753 @@
+/*
+ * Ketamine.cc
+ * Page rendering, search, and clipboard behaviour.
+ */
+
+(function () {
+  "use strict";
+
+  const config = window.KETAMINE_CONFIG;
+  const api = window.KETAMINE_API;
+
+  if (!config || !Array.isArray(config.games) || !api) {
+    console.error("Ketamine.cc: config.js or api.js failed to load.");
+    return;
+  }
+
+  const GAMES = config.games;
+  const LATEST_DAYS = Number(config.latestDays) || 14;
+  const CHUNK_SIZE = 250;
+  const MAX_SEARCH_ROWS = 300;
+
+  const $ = (selector, root) => (root || document).querySelector(selector);
+  const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+
+  const SVG = {
+    search: `
+      <circle cx="11" cy="11" r="6.5"></circle>
+      <path d="m16 16 4 4"></path>`,
+    copy: `
+      <rect x="9" y="9" width="10" height="10" rx="2"></rect>
+      <path d="M15 9V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>`,
+    check: `<path d="m5 12.5 4.2 4.2L19 7"></path>`
+  };
+
+  function icon(name, className) {
+    return `<svg class="icon${className ? ` ${className}` : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${SVG[name]}</svg>`;
+  }
+
+  function escapeHTML(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  const escapeAttr = escapeHTML;
+
+  function normalize(value) {
+    return String(value || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function parseDate(value) {
+    if (!value) return null;
+
+    const text = String(value).trim();
+    if (!text) return null;
+
+    // The API emits timestamps with microseconds; trim to milliseconds.
+    const cleaned = text.replace(/(\.\d{3})\d+/, "$1").replace(" ", "T");
+    const date = new Date(cleaned.length === 10 ? `${cleaned}T12:00:00Z` : cleaned);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  const fullDate = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC"
+  });
+
+  const shortDate = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC"
+  });
+
+  const numberFormat = new Intl.NumberFormat("en-US");
+
+  function formatCount(value) {
+    return numberFormat.format(Number(value) || 0);
+  }
+
+  function isLatest(date) {
+    if (!date) return false;
+    const age = Date.now() - date.getTime();
+    return age <= LATEST_DAYS * 86400000 && age >= -86400000;
+  }
+
+  function gameStatus(updatedAt) {
+    const date = parseDate(updatedAt);
+    if (!date) return { text: "", latest: false };
+    if (isLatest(date)) return { text: "LATEST", latest: true };
+    return { text: shortDate.format(date).toUpperCase(), latest: false };
+  }
+
+  function cleanBuild(build) {
+    const value = String(build || "").trim();
+    if (!value || /^unknown$/i.test(value)) return "";
+    return value.replace(/^build\s+/i, "");
+  }
+
+  function fallbackIcon(name) {
+    const letter = (String(name || "?").match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="55" text-anchor="middle" dominant-baseline="middle" font-family="Arial Black, Impact, sans-serif" font-size="76" font-weight="900" fill="#fff">${letter}</text></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+
+  function iconUrl(game) {
+    const icon = game.icon || fallbackIcon(game.name || game.slug);
+    try {
+      return new URL(icon, document.baseURI).href;
+    } catch (error) {
+      return icon;
+    }
+  }
+
+  function gameUrl(game) {
+    return `game.html?game=${encodeURIComponent(game.slug)}`;
+  }
+
+  function gameBySlug(slug) {
+    const wanted = String(slug || "").toLowerCase();
+    return GAMES.find((game) => String(game.slug).toLowerCase() === wanted) || null;
+  }
+
+  /* ------------------------------------------------------------------------
+     Clipboard and toast
+     ---------------------------------------------------------------------- */
+
+  let toastTimer = 0;
+  const copyTimers = new WeakMap();
+
+  function ensureToast() {
+    let toast = $("#toast");
+    if (toast) return toast;
+
+    toast = document.createElement("div");
+    toast.id = "toast";
+    toast.className = "toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.innerHTML = `${icon("check")}<span data-toast-text></span>`;
+    document.body.appendChild(toast);
+    return toast;
+  }
+
+  function showToast(message) {
+    const toast = ensureToast();
+    const label = $("[data-toast-text]", toast);
+    label.textContent = message;
+    toast.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+    }, 1900);
+  }
+
+  function legacyCopy(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.appendChild(area);
+    area.select();
+
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      copied = false;
+    }
+
+    area.remove();
+    return copied;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (error) {
+        // Fall through to the textarea method.
+      }
+    }
+    return legacyCopy(text);
+  }
+
+  function markCopied(button) {
+    button.classList.add("is-copied");
+    window.clearTimeout(copyTimers.get(button));
+    const timer = window.setTimeout(() => {
+      button.classList.remove("is-copied");
+    }, 1500);
+    copyTimers.set(button, timer);
+  }
+
+  function initCopyButtons() {
+    document.addEventListener("click", async (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest("[data-copy]");
+      if (!button) return;
+
+      const value = button.getAttribute("data-copy");
+      if (!value) return;
+
+      const copied = await copyText(value);
+      if (!copied) {
+        showToast("Copy failed - select the value manually");
+        return;
+      }
+
+      markCopied(button);
+      showToast("Copied to clipboard");
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Home
+     ---------------------------------------------------------------------- */
+
+  function gameCardMarkup(game) {
+    return `
+      <a class="game-card" href="${gameUrl(game)}" data-game-card="${escapeAttr(game.slug)}" data-search="${escapeAttr(normalize(`${game.name} ${game.slug}`))}">
+        <span class="game-card-top">
+          <span class="game-card-title">${escapeHTML(game.name)}<span class="sr-only"> offsets</span></span>
+          <span class="game-card-status" data-card-status hidden></span>
+        </span>
+        <span class="game-card-icon${game.iconWide ? " is-wide" : ""}" style="--game-icon:url('${escapeAttr(iconUrl(game))}')" aria-hidden="true"></span>
+      </a>`;
+  }
+
+  function updateCardStatus(card, meta) {
+    const node = $("[data-card-status]", card);
+    if (!node) return;
+
+    if (!meta) {
+      node.hidden = true;
+      return;
+    }
+
+    const status = gameStatus(meta.updatedAt || meta.updated_at);
+    if (!status.text) {
+      node.hidden = true;
+      return;
+    }
+
+    node.hidden = false;
+    node.className = `game-card-status ${status.latest ? "is-latest" : "is-stale"}`;
+    node.innerHTML = `<span class="status-dot" aria-hidden="true"></span><span>${escapeHTML(status.text)}</span>`;
+  }
+
+  function initHome() {
+    const grid = $("[data-game-grid]");
+    if (!grid) return;
+
+    const input = $("#game-search");
+    const empty = $("[data-grid-empty]");
+    const cards = new Map();
+    let query = input ? input.value : "";
+
+    function applyFilter() {
+      const needle = normalize(query);
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const haystack = card.getAttribute("data-search") || "";
+        const matches = !needle || haystack.includes(needle);
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      });
+
+      if (empty) empty.hidden = visible > 0 || !needle;
+    }
+
+    function registerCards() {
+      $$("[data-game-card]", grid).forEach((card) => {
+        cards.set(card.getAttribute("data-game-card"), card);
+      });
+    }
+
+    grid.innerHTML = GAMES.map(gameCardMarkup).join("");
+    registerCards();
+    applyFilter();
+
+    if (input) {
+      input.addEventListener("input", () => {
+        query = input.value;
+        applyFilter();
+      });
+
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !input.value) return;
+        event.preventDefault();
+        input.value = "";
+        query = "";
+        applyFilter();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+        const target = event.target;
+        const typing =
+          target instanceof HTMLElement &&
+          (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+        if (typing) return;
+        event.preventDefault();
+        input.focus();
+      });
+    }
+
+    api.loadCatalog()
+      .then((catalog) => {
+        const bySlug = new Map(catalog.map((game) => [game.slug, game]));
+        const extras = catalog.filter((game) => game.slug && !cards.has(game.slug));
+
+        if (extras.length) {
+          grid.insertAdjacentHTML(
+            "beforeend",
+            extras
+              .map((game) => {
+                const name = game.name || game.slug;
+                return gameCardMarkup({
+                  slug: game.slug,
+                  name,
+                  icon: fallbackIcon(name)
+                });
+              })
+              .join("")
+          );
+          registerCards();
+        }
+
+        cards.forEach((card, slug) => updateCardStatus(card, bySlug.get(slug)));
+        applyFilter();
+      })
+      .catch((error) => {
+        console.error("Ketamine.cc: could not load the catalog.", error);
+        const note = $("[data-grid-note]");
+        if (note) note.hidden = false;
+      });
+  }
+
+  /* ------------------------------------------------------------------------
+     Game page
+     ---------------------------------------------------------------------- */
+
+  function showLoading(root, game) {
+    root.innerHTML = `
+      <div class="state">
+        <p class="state-kicker">${escapeHTML(game.name)}</p>
+        <h1>Loading offsets</h1>
+        <p>Fetching the latest dump from the live source.</p>
+        <span class="loading-bar" aria-hidden="true"></span>
+      </div>`;
+  }
+
+  function showError(root, game) {
+    document.title = `${game.name} offsets - Ketamine.cc`;
+    root.innerHTML = `
+      <div class="state">
+        <p class="state-kicker">${escapeHTML(game.name)}</p>
+        <h1>Couldn't load offsets</h1>
+        <p>The live offset source did not respond. Check your connection and try again.</p>
+        <div class="state-actions">
+          <button class="button button-primary" type="button" data-retry>Try again</button>
+          <a class="button" href="index.html">Back to games</a>
+        </div>
+      </div>`;
+
+    const retry = $("[data-retry]", root);
+    if (retry) retry.addEventListener("click", () => window.location.reload());
+  }
+
+  function showMissingGame(root, slug) {
+    document.title = "Game not found - Ketamine.cc";
+    root.innerHTML = `
+      <div class="state">
+        <p class="state-kicker">404</p>
+        <h1>Game not found</h1>
+        <p>${slug ? `"${escapeHTML(slug)}" is not in the catalog.` : "No game was selected."}</p>
+        <div class="state-actions">
+          <a class="button button-primary" href="index.html">Back to games</a>
+        </div>
+      </div>`;
+  }
+
+  function fieldMarkup(field) {
+    return `
+      <div class="offset-row">
+        <code class="offset-name">${escapeHTML(field.name)}</code>
+        <button class="offset-value" type="button" data-copy="${escapeAttr(field.value)}" aria-label="Copy value ${escapeAttr(field.value)} for ${escapeAttr(field.name)}" title="Copy ${escapeAttr(field.value)}">
+          <code>${escapeHTML(field.value)}</code>
+          ${icon("copy", "copy-icon")}
+          ${icon("check", "check-icon")}
+        </button>
+      </div>`;
+  }
+
+  function groupMarkup(section, index, open) {
+    return `
+      <details class="offset-group" id="${escapeAttr(section.id)}" data-group-index="${index}"${open ? " open" : ""}>
+        <summary>
+          <code class="group-name">${escapeHTML(section.title)}</code>
+          <span class="group-count">${escapeHTML(formatCount(section.fields.length))}</span>
+          <span class="group-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="group-body" data-group-body></div>
+      </details>`;
+  }
+
+  function mountGroup(body, section) {
+    if (body.dataset.mounted === "1") return;
+    body.dataset.mounted = "1";
+    body.innerHTML = `
+      <div class="offset-rows" data-rows></div>
+      <button class="more-button" type="button" data-more hidden></button>`;
+
+    const more = $("[data-more]", body);
+    if (more) {
+      more.addEventListener("click", () => appendRows(body, section));
+    }
+
+    appendRows(body, section);
+  }
+
+  function appendRows(body, section) {
+    const rows = $("[data-rows]", body);
+    const more = $("[data-more]", body);
+    if (!rows) return;
+
+    const rendered = Number(body.dataset.rendered || 0);
+    const next = Math.min(section.fields.length, rendered + CHUNK_SIZE);
+    rows.insertAdjacentHTML(
+      "beforeend",
+      section.fields.slice(rendered, next).map(fieldMarkup).join("")
+    );
+    body.dataset.rendered = String(next);
+
+    if (!more) return;
+    const remaining = section.fields.length - next;
+    more.hidden = remaining <= 0;
+    if (remaining > 0) {
+      more.textContent = `Show ${formatCount(remaining)} more`;
+    }
+  }
+
+  function renderMeta(build, updated, total) {
+    const parts = [];
+
+    if (build) {
+      parts.push(
+        `<span class="meta-item"><span class="meta-label">Build</span> <code>${escapeHTML(build)}</code></span>`
+      );
+    }
+
+    if (updated) {
+      parts.push(
+        `<span class="meta-item"><span class="meta-label">Updated</span> <span>${escapeHTML(fullDate.format(updated))}</span></span>`
+      );
+    }
+
+    parts.push(
+      `<span class="meta-item"><span class="meta-label">Offsets</span> <span>${escapeHTML(formatCount(total))}</span></span>`
+    );
+
+    return parts.join("");
+  }
+
+  function renderGame(root, game, result, catalogEntry) {
+    const build = cleanBuild(result.build || (catalogEntry && catalogEntry.build) || "");
+    const updatedAt = result.updatedAt || (catalogEntry && catalogEntry.updatedAt) || "";
+    const updated = parseDate(updatedAt);
+    const status = gameStatus(updatedAt);
+    const latest = status.latest && status.text === "LATEST";
+    const statusText = latest
+      ? "LATEST"
+      : updated
+        ? `UPDATED ${shortDate.format(updated).toUpperCase()}`
+        : "";
+    const total = result.total;
+
+    document.title = `${game.name} offsets - Ketamine.cc`;
+
+    const description = $('meta[name="description"]');
+    if (description) {
+      description.setAttribute(
+        "content",
+        `${game.name} offsets${build ? ` for build ${build}` : ""}${updated ? `, updated ${fullDate.format(updated)}` : ""}.`
+      );
+    }
+
+    root.innerHTML = `
+      <section class="game-hero" aria-labelledby="game-title">
+        <span class="game-hero-icon${game.iconWide ? " is-wide" : ""}" style="--game-icon:url('${escapeAttr(iconUrl(game))}')" aria-hidden="true"></span>
+        <div class="game-hero-copy">
+          ${statusText ? `<span class="status-pill ${latest ? "is-latest" : "is-stale"}"><span class="status-dot" aria-hidden="true"></span>${escapeHTML(statusText)}</span>` : ""}
+          <h1 id="game-title">${escapeHTML(game.name)}</h1>
+          <p class="game-meta">${renderMeta(build, updated, total)}</p>
+        </div>
+      </section>
+
+      <div class="game-toolbar">
+        <label class="search-field" for="offset-search">
+          ${icon("search")}
+          <span class="sr-only">Search ${escapeHTML(game.name)} offsets</span>
+          <input id="offset-search" type="search" placeholder="Search offsets..." autocomplete="off" spellcheck="false">
+        </label>
+        <span class="game-count" data-game-count>${escapeHTML(formatCount(total))} OFFSETS</span>
+      </div>
+
+      <div class="search-results" data-search-results hidden></div>
+      <div class="group-list" data-group-list></div>`;
+
+    const input = $("#offset-search", root);
+    const searchResults = $("[data-search-results]", root);
+    const groupList = $("[data-group-list]", root);
+    const count = $("[data-game-count]", root);
+    const sections = result.sections;
+
+    if (!sections.length) {
+      groupList.innerHTML = `
+        <div class="state">
+          <h2>No offsets returned</h2>
+          <p>The API responded, but this dump does not contain any readable offsets.</p>
+        </div>`;
+      return;
+    }
+
+    const autoOpen = total <= 1200;
+    groupList.innerHTML = sections
+      .map((section, index) => groupMarkup(section, index, autoOpen || index === 0))
+      .join("");
+
+    const groupNodes = $$("[data-group-index]", groupList);
+
+    groupNodes.forEach((node, index) => {
+      const section = sections[index];
+      const body = $("[data-group-body]", node);
+      if (!body) return;
+
+      if (node.open) mountGroup(body, section);
+      node.addEventListener("toggle", () => {
+        if (node.open) mountGroup(body, section);
+      });
+    });
+
+    function renderSearch(query) {
+      const normalized = normalize(query);
+
+      if (!normalized) {
+        groupList.hidden = false;
+        searchResults.hidden = true;
+        searchResults.innerHTML = "";
+        if (count) count.textContent = `${formatCount(total)} OFFSETS`;
+        return;
+      }
+
+      const matches = [];
+      let matchTotal = 0;
+
+      for (const section of sections) {
+        const fields = section.fields.filter((field) => field.search.includes(normalized));
+        if (!fields.length) continue;
+        matches.push({ section, fields });
+        matchTotal += fields.length;
+      }
+
+      groupList.hidden = true;
+      searchResults.hidden = false;
+      if (count) count.textContent = `${formatCount(matchTotal)} MATCHES`;
+
+      if (!matchTotal) {
+        searchResults.innerHTML = `
+          <div class="state state-inline">
+            <h2>No matches</h2>
+            <p>Nothing contains "${escapeHTML(String(query).trim())}".</p>
+            <button class="button" type="button" data-clear-search>Clear search</button>
+          </div>`;
+        return;
+      }
+
+      let remainingRows = MAX_SEARCH_ROWS;
+      let markup = `<p class="search-summary">${escapeHTML(formatCount(matchTotal))} ${matchTotal === 1 ? "MATCH" : "MATCHES"}</p>`;
+
+      for (const group of matches) {
+        if (remainingRows <= 0) break;
+        const take = Math.min(group.fields.length, remainingRows);
+        markup += `
+          <section class="search-group">
+            <header class="search-group-head">
+              <code>${escapeHTML(group.section.title)}</code>
+              <span>${escapeHTML(formatCount(group.fields.length))}</span>
+            </header>
+            <div class="offset-rows">${group.fields.slice(0, take).map(fieldMarkup).join("")}</div>
+          </section>`;
+        remainingRows -= take;
+      }
+
+      if (matchTotal > MAX_SEARCH_ROWS) {
+        markup += `<p class="search-note">Showing the first ${escapeHTML(formatCount(MAX_SEARCH_ROWS))} matches. Add another term to narrow the results.</p>`;
+      }
+
+      searchResults.innerHTML = markup;
+    }
+
+    if (input) {
+      let timer = 0;
+
+      input.addEventListener("input", () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => renderSearch(input.value), 60);
+      });
+
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !input.value) return;
+        event.preventDefault();
+        input.value = "";
+        renderSearch("");
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const initialQuery = params.get("q") || "";
+      if (initialQuery) {
+        input.value = initialQuery;
+        renderSearch(initialQuery);
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+        const target = event.target;
+        const typing =
+          target instanceof HTMLElement &&
+          (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+        if (typing) return;
+        event.preventDefault();
+        input.focus();
+      });
+    }
+
+    if (searchResults) {
+      searchResults.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        if (!event.target.closest("[data-clear-search]")) return;
+        if (input) {
+          input.value = "";
+          renderSearch("");
+          input.focus();
+        }
+      });
+    }
+
+    if (window.location.hash) {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const target = document.getElementById(id);
+      if (target && target.tagName === "DETAILS") {
+        target.open = true;
+        window.requestAnimationFrame(() => {
+          target.scrollIntoView({ block: "start" });
+        });
+      }
+    }
+  }
+
+  function initGame() {
+    const root = $("[data-game-root]");
+    if (!root) return;
+
+    const slug = (new URLSearchParams(window.location.search).get("game") || "").toLowerCase();
+    const game = gameBySlug(slug);
+
+    if (game) {
+      document.title = `${game.name} offsets - Ketamine.cc`;
+      showLoading(root, game);
+
+      const catalogPromise = api.loadCatalog().catch((error) => {
+        console.warn("Ketamine.cc: catalog unavailable, using the offset dump.", error);
+        return null;
+      });
+
+      const offsetsPromise = api.loadOffsets(game.slug, null, game);
+
+      Promise.all([catalogPromise, offsetsPromise])
+        .then(([catalog, result]) => {
+          const entry = catalog ? catalog.find((item) => item.slug === game.slug) : null;
+          renderGame(root, game, result, entry);
+        })
+        .catch((error) => {
+          console.error("Ketamine.cc: could not load offsets.", error);
+          showError(root, game);
+        });
+      return;
+    }
+
+    if (!slug) {
+      showMissingGame(root, "");
+      return;
+    }
+
+    document.title = "Game offsets - Ketamine.cc";
+    showLoading(root, { name: slug });
+
+    api.loadCatalog()
+      .then(async (catalog) => {
+        const entry = catalog.find((item) => item.slug === slug);
+        if (!entry) {
+          showMissingGame(root, slug);
+          return;
+        }
+
+        const name = entry.name || entry.slug;
+        const liveGame = {
+          slug: entry.slug,
+          name,
+          icon: fallbackIcon(name)
+        };
+
+        document.title = `${name} offsets - Ketamine.cc`;
+        const result = await api.loadOffsets(entry.slug, entry.endpoint, liveGame);
+        renderGame(root, liveGame, result, entry);
+      })
+      .catch((error) => {
+        console.error("Ketamine.cc: could not load offsets.", error);
+        showError(root, { name: slug });
+      });
+  }
+
+  /* ------------------------------------------------------------------------
+     Boot
+     ---------------------------------------------------------------------- */
+
+  function init() {
+    initCopyButtons();
+
+    if (document.body.dataset.page === "home") initHome();
+    if (document.body.dataset.page === "game") initGame();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

@@ -1,0 +1,17 @@
+{
+  "name": "Ketamine.cc",
+  "short_name": "Ketamine",
+  "description": "Live game offsets, kept simple.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    {
+      "src": "assets/favicon.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}
