@@ -77,7 +77,8 @@ window.KETAMINE_CONFIG = {
       name: "Rob Run",
       icon: "assets/icons/robrun.png",
       iconWide: true,
-      colors: ["#2f7fd1", "#d9a441"]
+      colors: ["#2f7fd1", "#d9a441"],
+      steamAppId: 4262460
     },
     {
       slug: "retrac",

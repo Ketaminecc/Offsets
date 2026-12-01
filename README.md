@@ -27,6 +27,10 @@ multi-megabyte dumps such as Deadlock, Delta Force, or The Finals stay responsiv
 Dumpspace classes and structs are merged into `Classes` and `Structs` sections
 alongside the game's general offsets.
 
+Every data request is sent with `cache: "no-store"` and a timestamp query
+parameter, so a reload always asks the source for its current dump instead of
+reusing a stale browser or CDN response.
+
 ## Catalog
 
 The curated catalog lives in [`assets/js/config.js`](assets/js/config.js):
@@ -81,6 +85,11 @@ Two layers make large dumps quicker to scan:
   copies the complete address line, for example
   `client_dll.dwLocalPlayerController = 0x3E88BE0`, rather than only the hex
   value.
+- The hero shows the dump time in UTC with its relative age. A game can set a
+  `steamAppId` in `config.js`; when the live Steam build is newer than the
+  dump's build, the page shows a `NEW BUILD LIVE` badge and names both builds
+  instead of claiming the old dump is current. Rob Run uses this check through
+  `https://api.steamcmd.net/v1/info/<appid>`.
 
 ## Card interaction
 

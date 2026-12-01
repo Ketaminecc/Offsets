@@ -107,12 +107,18 @@
     return allowed;
   }
 
+  function freshUrl(url) {
+    const separator = url.includes("?") ? "&" : "?";
+    return `${url}${separator}_=${Date.now()}`;
+  }
+
   async function fetchJSON(url) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 30000);
 
     try {
-      const response = await fetch(url, {
+      const response = await fetch(freshUrl(url), {
+        cache: "no-store",
         headers: { Accept: "application/json" },
         signal: controller.signal
       });
@@ -134,7 +140,10 @@
     const timer = window.setTimeout(() => controller.abort(), 60000);
 
     try {
-      const response = await fetch(url, { signal: controller.signal });
+      const response = await fetch(freshUrl(url), {
+        cache: "no-store",
+        signal: controller.signal
+      });
 
       if (!response.ok) {
         const error = new Error(`${url} returned HTTP ${response.status}`);
@@ -454,6 +463,23 @@
       .sort((first, second) => first.name.localeCompare(second.name));
   }
 
+  async function loadSteamBuild(appId) {
+    const id = String(appId || "").trim();
+    if (!/^\d+$/.test(id)) return null;
+
+    const payload = await fetchJSON(`https://api.steamcmd.net/v1/info/${id}`);
+    const app = payload && payload.data && payload.data[id];
+    const branch = app && app.depots && app.depots.branches && app.depots.branches.public;
+    const buildId = branch && String(branch.buildid || "").trim();
+    if (!buildId) return null;
+
+    const updated = Number(branch.timeupdated);
+    return {
+      buildId,
+      updatedAt: Number.isFinite(updated) && updated > 0 ? new Date(updated * 1000).toISOString() : ""
+    };
+  }
+
   async function loadCatalog() {
     const [kittyResult, dumpspaceResult] = await Promise.allSettled([
       loadKittyCatalog(),
@@ -583,6 +609,7 @@
   window.KETAMINE_API = {
     loadCatalog,
     loadOffsets,
+    loadSteamBuild,
     normalizeOffsets
   };
 })();

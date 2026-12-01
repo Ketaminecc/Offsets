@@ -560,6 +560,17 @@ svg {
   box-shadow: none;
 }
 
+.status-pill.is-build {
+  border-color: rgba(217, 178, 111, 0.34);
+  color: #e4c48a;
+  background: rgba(217, 178, 111, 0.08);
+}
+
+.status-pill.is-build .status-dot {
+  background: #d9b26f;
+  box-shadow: 0 0 0 3px rgba(217, 178, 111, 0.12);
+}
+
 .game-hero h1 {
   overflow: hidden;
   color: #f4f4f4;
@@ -598,6 +609,26 @@ svg {
 .meta-item code {
   color: var(--text-soft);
   font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.meta-age {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.game-note {
+  max-width: 64ch;
+  margin-top: 9px;
+  color: #d9b26f;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.game-note code {
+  color: #f0d19a;
+  font-family: var(--font-mono);
+  font-size: 10px;
   overflow-wrap: anywhere;
 }
 

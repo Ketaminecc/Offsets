@@ -73,11 +73,15 @@
     return Number.isNaN(date.getTime()) ? null : date;
   }
 
-  const fullDate = new Intl.DateTimeFormat("en-US", {
+  const fullDateTime = new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
-    timeZone: "UTC"
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+    timeZoneName: "short"
   });
 
   const shortDate = new Intl.DateTimeFormat("en-US", {
@@ -96,6 +100,21 @@
     if (!date) return false;
     const age = Date.now() - date.getTime();
     return age <= LATEST_DAYS * 86400000 && age >= -86400000;
+  }
+
+  function relativeAge(date) {
+    if (!date) return "";
+    const diff = Date.now() - date.getTime();
+    if (!Number.isFinite(diff) || diff < 0) return "";
+
+    const minutes = Math.floor(diff / 60000);
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return `${minutes}m ago`;
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+
+    return `${Math.floor(hours / 24)}d ago`;
   }
 
   function gameStatus(updatedAt) {
@@ -1032,8 +1051,9 @@
     }
 
     if (updated) {
+      const age = relativeAge(updated);
       parts.push(
-        `<span class="meta-item"><span class="meta-label">Updated</span> <span>${escapeHTML(fullDate.format(updated))}</span></span>`
+        `<span class="meta-item"><span class="meta-label">Updated</span> <span>${escapeHTML(fullDateTime.format(updated))}</span>${age ? ` <span class="meta-age">${escapeHTML(age)}</span>` : ""}</span>`
       );
     }
 
@@ -1042,6 +1062,32 @@
     );
 
     return parts.join("");
+  }
+
+  function renderLiveBuild(root, game, build) {
+    if (!game.steamAppId || !/^\d+$/.test(build)) return;
+
+    api
+      .loadSteamBuild(game.steamAppId)
+      .then((live) => {
+        if (!live || !live.buildId || live.buildId === build) return;
+
+        const note = $("[data-build-note]", root);
+        if (note) {
+          note.innerHTML = `The game is on build <code>${escapeHTML(live.buildId)}</code>; this dump is for <code>${escapeHTML(build)}</code>. A newer offset dump has not been published yet.`;
+          note.hidden = false;
+        }
+
+        const status = $(".status-pill", root);
+        if (status) {
+          status.classList.remove("is-latest");
+          status.classList.add("is-build");
+          status.innerHTML = `<span class="status-dot" aria-hidden="true"></span>NEW BUILD LIVE`;
+        }
+      })
+      .catch((error) => {
+        console.warn("Ketamine.cc: could not check the live Steam build.", error);
+      });
   }
 
   function renderGame(root, game, result, catalogEntry) {
@@ -1070,7 +1116,7 @@
     if (description) {
       description.setAttribute(
         "content",
-        `${game.name} offsets${build ? ` for build ${build}` : ""}${updated ? `, updated ${fullDate.format(updated)}` : ""}.`
+        `${game.name} offsets${build ? ` for build ${build}` : ""}${updated ? `, updated ${fullDateTime.format(updated)}` : ""}.`
       );
     }
 
@@ -1081,6 +1127,7 @@
           ${statusText ? `<span class="status-pill ${latest ? "is-latest" : "is-stale"}"><span class="status-dot" aria-hidden="true"></span>${escapeHTML(statusText)}</span>` : ""}
           <h1 id="game-title">${escapeHTML(game.name)}</h1>
           <p class="game-meta">${renderMeta(build, updated, total, engine)}</p>
+          <p class="game-note" data-build-note hidden></p>
         </div>
       </section>
 
@@ -1096,6 +1143,8 @@
 
       <div class="search-results" data-search-results hidden></div>
       <div class="group-list" data-group-list></div>`;
+
+    renderLiveBuild(root, game, build);
 
     const input = $("#offset-search", root);
     const searchResults = $("[data-search-results]", root);
