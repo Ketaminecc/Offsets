@@ -125,14 +125,18 @@ Custom domain** and point the DNS records at GitHub Pages.
 - **Valorant, Counter-Strike 2, Apex Legends** - local transparent marks
 - **Fortnite, Roblox, FiveM** - Simple Icons
 - **Overwatch 2** - Overwatch circle logo (Wikimedia Commons)
-- **Deadlock** - official Steam store logo
 - **Blood Strike, Rob Run** - official wordmarks from SteamGridDB
 - **Wardogs** - wolf mark cropped from the official logo
 - **Retrac** - local lettermark
+- **Deadlock** - official wordmark from playdeadlock.com
+- **Arc Raiders** - official wordmark from arcraiders.com
+- **Dumpspace titles** - transparent Steam store logos, with Grounded 2's mark
+  from Obsidian's official site
 
-Dumpspace titles use their brand gradients and a lettermark generated from the
-game name. Game names, logos, and trademarks belong to their respective owners.
-This project is not affiliated with any game developer or publisher.
+Dumpspace titles use their brand gradients with these logos; any future catalog
+addition without a custom icon still falls back to a generated lettermark. Game
+names, logos, and trademarks belong to their respective owners. This project is
+not affiliated with any game developer or publisher.
 
 ## Notes
 

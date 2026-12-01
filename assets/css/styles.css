@@ -469,8 +469,8 @@ svg {
 }
 
 .game-card-icon.is-wide {
-  width: 78%;
-  aspect-ratio: 3.5 / 1;
+  width: 82%;
+  aspect-ratio: 2.4 / 1;
 }
 
 .grid-empty {
@@ -526,8 +526,8 @@ svg {
 }
 
 .game-hero-icon.is-wide {
-  width: clamp(140px, 18vw, 190px);
-  aspect-ratio: 3.5 / 1;
+  width: clamp(150px, 20vw, 220px);
+  aspect-ratio: 2.4 / 1;
 }
 
 .game-hero-copy {

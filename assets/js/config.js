@@ -43,7 +43,8 @@ window.KETAMINE_CONFIG = {
     {
       slug: "deadlock",
       name: "Deadlock",
-      icon: "assets/icons/deadlock.png",
+      icon: "assets/icons/deadlock.svg",
+      iconWide: true,
       colors: ["#c9a24a", "#5f7a45"]
     },
     {
@@ -94,144 +95,206 @@ window.KETAMINE_CONFIG = {
   dumpspaceGames: [
     {
       name: "Arc Raiders",
+      icon: "assets/icons/arc-raiders.svg",
+      iconWide: true,
       match: ["Arc Raiders", "Arc Raider Steam"],
       colors: ["#f2a33a", "#b83a17"]
     },
     {
       name: "Arena Breakout: Infinite",
+      icon: "assets/icons/arena-breakout-infinite.png",
+      iconWide: true,
       match: "ArenaBreakout Infinite",
       colors: ["#c8a24a", "#5b5d3a"]
     },
     {
       name: "Delta Force",
+      icon: "assets/icons/delta-force.png",
       colors: ["#7fbf3f", "#2f4f1f"]
     },
     {
       name: "The Finals",
+      icon: "assets/icons/the-finals.png",
+      iconWide: true,
       colors: ["#ffcc00", "#e05a00"]
     },
     {
       name: "Marvel Rivals",
+      icon: "assets/icons/marvel-rivals.png",
+      iconWide: true,
       colors: ["#e23636", "#2f6fdb"]
     },
     {
       name: "BodyCam",
+      icon: "assets/icons/bodycam.png",
       colors: ["#38bdf8", "#475569"]
     },
     {
       name: "BattleBit Remastered",
+      icon: "assets/icons/battlebit-remastered.png",
+      iconWide: true,
       colors: ["#ff7a00", "#1e40af"]
     },
     {
       name: "Insurgency",
+      icon: "assets/icons/insurgency-sandstorm.png",
       colors: ["#c2a36b", "#8b1e1e"]
     },
     {
       name: "Hell Let Loose",
+      icon: "assets/icons/hell-let-loose.png",
+      iconWide: true,
       colors: ["#8a9a5b", "#c9a227"]
     },
     {
       name: "Squad",
+      icon: "assets/icons/squad.png",
+      iconWide: true,
       colors: ["#6b7f3a", "#d97706"]
     },
     {
       name: "Ready or Not",
+      icon: "assets/icons/ready-or-not.png",
+      iconWide: true,
       match: "Ready Or Not",
       colors: ["#3b82f6", "#dc2626"]
     },
     {
       name: "Ground Branch",
+      icon: "assets/icons/ground-branch.png",
+      iconWide: true,
       colors: ["#4d7c0f", "#a16207"]
     },
     {
       name: "SCUM",
+      icon: "assets/icons/scum.png",
+      iconWide: true,
       colors: ["#f97316", "#0f766e"]
     },
     {
       name: "Deadside",
+      icon: "assets/icons/deadside.png",
+      iconWide: true,
       colors: ["#b91c1c", "#3f3f46"]
     },
     {
       name: "7 Days to Die",
+      icon: "assets/icons/7-days-to-die.png",
+      iconWide: true,
       colors: ["#b45309", "#7c2d12"]
     },
     {
       name: "Palworld",
+      icon: "assets/icons/palworld.png",
+      iconWide: true,
       colors: ["#3b82f6", "#22c55e"]
     },
     {
       name: "The Isle Evrima",
+      icon: "assets/icons/the-isle.png",
+      iconWide: true,
       colors: ["#4d7c0f", "#d97706"]
     },
     {
       name: "Subnautica",
+      icon: "assets/icons/subnautica.png",
+      iconWide: true,
       colors: ["#22d3ee", "#1d4ed8"]
     },
     {
       name: "Lethal Company",
+      icon: "assets/icons/lethal-company.png",
+      iconWide: true,
       colors: ["#f59e0b", "#365314"]
     },
     {
       name: "Phasmophobia",
+      icon: "assets/icons/phasmophobia.png",
+      iconWide: true,
       colors: ["#14b8a6", "#6d28d9"]
     },
     {
       name: "REPO",
+      icon: "assets/icons/repo.png",
+      iconWide: true,
       colors: ["#facc15", "#3f3f46"]
     },
     {
       name: "Schedule I",
+      icon: "assets/icons/schedule-i.png",
+      iconWide: true,
       colors: ["#22c55e", "#facc15"]
     },
     {
       name: "Dead by Daylight",
+      icon: "assets/icons/dead-by-daylight.png",
+      iconWide: true,
       colors: ["#dc2626", "#450a0a"]
     },
     {
       name: "Texas Chainsaw Massacre",
+      icon: "assets/icons/texas-chainsaw-massacre.png",
       colors: ["#eab308", "#991b1b"]
     },
     {
       name: "Killer Klowns from Outer Space",
+      icon: "assets/icons/killer-klowns.png",
       match: "Killer Klowns From Outer Space The Game",
       colors: ["#ec4899", "#06b6d4"]
     },
     {
       name: "Dark and Darker",
+      icon: "assets/icons/dark-and-darker.png",
+      iconWide: true,
       match: "Dark And Darker",
       colors: ["#c9a227", "#5b3a1e"]
     },
     {
       name: "Dune Awakening",
+      icon: "assets/icons/dune-awakening.png",
+      iconWide: true,
       colors: ["#d4a373", "#1e40af"]
     },
     {
       name: "Deep Rock Galactic",
+      icon: "assets/icons/deep-rock-galactic.png",
+      iconWide: true,
       colors: ["#f97316", "#0d9488"]
     },
     {
       name: "GTFO",
+      icon: "assets/icons/gtfo.png",
+      iconWide: true,
       colors: ["#ef4444", "#1f2937"]
     },
     {
       name: "Chivalry 2",
+      icon: "assets/icons/chivalry-2.png",
+      iconWide: true,
       match: "Chivalry2",
       colors: ["#b91c1c", "#d4a373"]
     },
     {
       name: "Mordhau",
+      icon: "assets/icons/mordhau.png",
+      iconWide: true,
       colors: ["#b91c1c", "#71717a"]
     },
     {
       name: "Strinova",
+      icon: "assets/icons/strinova.png",
+      iconWide: true,
       colors: ["#ec4899", "#06b6d4"]
     },
     {
       name: "Grounded 2",
+      icon: "assets/icons/grounded-2.png",
       colors: ["#65a30d", "#d97706"]
     },
     {
       name: "Borderlands 4",
+      icon: "assets/icons/borderlands-4.png",
+      iconWide: true,
       colors: ["#facc15", "#ea580c"]
     }
   ]
