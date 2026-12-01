@@ -76,8 +76,10 @@ Two layers make large dumps quicker to scan:
   original order because they are class definitions rather than a hot list.
 - Every offset row is an expandable `<details>` panel. Opening it shows the
   namespace, module, kind, schema class and member when applicable, full path,
-  and both hexadecimal and decimal values. The value button in the row still
-  copies with one click, and the panel includes a second copy control.
+  and both hexadecimal and decimal values. Copying from the row or the panel
+  copies the complete address line, for example
+  `client_dll.dwLocalPlayerController = 0x3E88BE0`, rather than only the hex
+  value.
 
 ## Card interaction
 

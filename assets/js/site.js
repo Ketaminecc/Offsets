@@ -288,7 +288,7 @@
       }
 
       markCopied(button);
-      showToast("Copied to clipboard");
+      showToast("Copied full address");
     });
   }
 
@@ -900,10 +900,16 @@
     return { kind: "Class offset", module: "" };
   }
 
+  function fieldCopyText(field) {
+    const path = field.path || [field.section, field.name].filter(Boolean).join(".");
+    return `${path} = ${field.value}`;
+  }
+
   function offsetDetailMarkup(field) {
     const section = field.section || "General";
     const meta = sectionMeta(section);
     const schema = /^schemas\./i.test(section) && field.name.includes(".");
+    const copyText = fieldCopyText(field);
     let className = "";
     let memberName = "";
 
@@ -937,19 +943,21 @@
           ${metaItems}
           <div><dt>Value</dt><dd><code>${escapeHTML(field.value)}</code>${decimal}</dd></div>
         </dl>
-        <button class="detail-copy" type="button" data-copy="${escapeAttr(field.value)}">
+        <button class="detail-copy" type="button" data-copy="${escapeAttr(copyText)}" title="Copy full address">
           ${icon("copy")}
-          <span>Copy value</span>
+          <span>Copy address</span>
         </button>
       </div>`;
   }
 
   function fieldMarkup(field) {
+    const copyText = fieldCopyText(field);
+
     return `
       <details class="offset-row">
         <summary class="offset-summary" title="Show offset details">
           <code class="offset-name">${escapeHTML(field.name)}</code>
-          <button class="offset-value" type="button" data-copy="${escapeAttr(field.value)}" aria-label="Copy value ${escapeAttr(field.value)} for ${escapeAttr(field.name)}" title="Copy ${escapeAttr(field.value)}">
+          <button class="offset-value" type="button" data-copy="${escapeAttr(copyText)}" aria-label="Copy full address ${escapeAttr(copyText)}" title="Copy full address">
             <code>${escapeHTML(field.value)}</code>
             ${icon("copy", "copy-icon")}
             ${icon("check", "check-icon")}
