@@ -1083,7 +1083,7 @@
 
         const note = $("[data-build-note]", root);
         if (note) {
-          note.innerHTML = `The game is on ${label} <code>${escapeHTML(live.buildId)}</code>; this dump is for <code>${escapeHTML(build)}</code>. A newer offset dump has not been published yet.`;
+          note.innerHTML = `The game is on ${label} <code>${escapeHTML(live.buildId)}</code>; this dump is labeled <code>${escapeHTML(build)}</code>. The source has not republished it with the new ${label} yet.`;
           note.hidden = false;
         }
 

@@ -93,8 +93,9 @@ Two layers make large dumps quicker to scan:
   value.
 - The hero shows the dump time in UTC with its relative age. A game can set a
   `steamAppId` or `liveVersion` in `config.js`; when the live build is newer
-  than the dump's build, the page shows a `NEW BUILD LIVE` badge and names both
-  builds instead of claiming the old dump is current. Rob Run checks Steam
+  than the dump's build label, the page shows a `NEW BUILD LIVE` badge and
+  names both values instead of silently treating them as equal. The badge is a
+  label mismatch, not proof that the offsets changed. Rob Run checks Steam
   through `https://api.steamcmd.net/v1/info/<appid>`, and Roblox checks the live
   client version through `clientsettingscdn.roblox.com`.
 
