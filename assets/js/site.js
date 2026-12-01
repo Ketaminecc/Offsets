@@ -18,6 +18,7 @@
   const LATEST_DAYS = Number(config.latestDays) || 14;
   const CHUNK_SIZE = 250;
   const MAX_SEARCH_ROWS = 300;
+  const ICON_VERSION = "2";
 
   const $ = (selector, root) => (root || document).querySelector(selector);
   const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
@@ -172,7 +173,10 @@
   }
 
   function iconUrl(game) {
-    const icon = game.icon || fallbackIcon(game.name || game.slug);
+    let icon = game.icon || fallbackIcon(game.name || game.slug);
+    if (!/^data:/i.test(icon)) {
+      icon += `${icon.includes("?") ? "&" : "?"}v=${ICON_VERSION}`;
+    }
     try {
       return new URL(icon, document.baseURI).href;
     } catch (error) {
@@ -268,6 +272,11 @@
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest("[data-copy]");
       if (!button) return;
+
+      if (button.closest("summary")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
 
       const value = button.getAttribute("data-copy");
       if (!value) return;
@@ -763,16 +772,192 @@
       </div>`;
   }
 
-  function fieldMarkup(field) {
+  const IMPORTANT_FIELD_RULES = [
+    [/^(?:dw)?entity_?list$|^gentity_?list$/i, 100],
+    [/^(?:dw)?local_?player(?:controller|pawn)?$/i, 100],
+    [/^(?:dw)?view_?matrix$/i, 98],
+    [/^(?:dw)?global_?vars$/i, 96],
+    [/^(?:dw)?game_?rules$/i, 94],
+    [/^(?:dw)?game_?entity_?system$/i, 92],
+    [/^(?:dw)?view_?angles$/i, 90],
+    [/^(?:main_?camera|camera_?static)$/i, 90],
+    [/^(?:dw)?view_?render$/i, 86],
+    [/^(?:dw)?planted_?c4$/i, 84],
+    [/^(?:dw)?citadel_?input$|^player_?input$/i, 82],
+    [/^il2cpp_?(?:resolve_?icall|class_?from_?name|domain_?get)$/i, 80],
+    [/(?:^|\.)(?:m_?i_?health|health)$/i, 78],
+    [/(?:^|\.)(?:m_?i_?life_?state|life_?state)$/i, 74],
+    [/(?:^|\.)(?:m_?i_?team_?num|team|current_?team)$/i, 72],
+    [/(?:^|\.)(?:m_?vec_?origin|vec_?origin|position)$/i, 68],
+    [/(?:^|\.)(?:m_?b_?spotted|spotted|dormant|visible)$/i, 66],
+    [/(?:^|\.)(?:m_?h_?active_?weapon|active_?weapon|weapon)$/i, 64],
+    [/(?:^|\.)(?:bone_?matrix|bone_?array)$/i, 64],
+    [/(?:^|\.)(?:m_?vec_?velocity|velocity|speed)$/i, 58],
+    [/(?:^|\.)(?:m_?fl_?field_?of_?view|field_?of_?view|fov)$/i, 56],
+    [/(?:^|\.)(?:dw)?(?:m_?fl_?sensitivity|sensitivity)$/i, 56],
+    [/(?:^|\.)(?:recoil)$/i, 54],
+    [/(?:^|\.)(?:display_?name|username|player_?name)$/i, 46],
+    [/(?:^|\.)(?:player_?flags|playerflags)$/i, 46],
+    [/(?:^|\.)(?:movement|player_?model)$/i, 40]
+  ];
+
+  const IMPORTANT_SECTION_RULES = [
+    [/^client_dll$/i, 24],
+    [/^GameAssembly$/i, 22],
+    [/^BasePlayer$/i, 22],
+    [/^local_player_static$/i, 24],
+    [/^entitylist$/i, 24],
+    [/^camera$/i, 20],
+    [/^PlayerInput$/i, 18],
+    [/^movement$/i, 18],
+    [/^game_manager$/i, 14],
+    [/^BaseEntity$/i, 12],
+    [/^buttons$/i, 10],
+    [/^interfaces$/i, 10]
+  ];
+
+  function fieldImportance(field) {
+    const name = String(field.name || "").toLowerCase();
+    const section = String(field.section || "");
+    let score = 0;
+
+    for (const [pattern, weight] of IMPORTANT_FIELD_RULES) {
+      if (pattern.test(name)) score = Math.max(score, weight);
+    }
+
+    for (const [pattern, weight] of IMPORTANT_SECTION_RULES) {
+      if (pattern.test(section)) {
+        score += weight;
+        break;
+      }
+    }
+
+    return score;
+  }
+
+  function prepareSections(sections) {
+    for (const section of sections) {
+      if (/^schemas\./i.test(section.title)) continue;
+      for (const field of section.fields) {
+        field.importance = fieldImportance(field);
+      }
+      section.fields.sort((first, second) => second.importance - first.importance);
+    }
+    return sections;
+  }
+
+  function selectKeyOffsets(sections) {
+    const candidates = [];
+
+    for (const section of sections) {
+      if (/^schemas\./i.test(section.title)) continue;
+      for (const field of section.fields) {
+        if (field.importance >= 60) candidates.push(field);
+      }
+    }
+
+    candidates.sort(
+      (first, second) =>
+        second.importance - first.importance || first.name.localeCompare(second.name)
+    );
+
+    const selected = [];
+    const seen = new Set();
+
+    for (const field of candidates) {
+      const key = `${field.section}\u0000${field.name}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      selected.push(field);
+      if (selected.length === 12) break;
+    }
+
+    return selected;
+  }
+
+  function sectionMeta(section) {
+    const title = String(section || "");
+
+    if (/^schemas\./i.test(title)) {
+      return { kind: "Schema field", module: title.slice(8) };
+    }
+    if (/^GameAssembly$/i.test(title)) {
+      return { kind: "Function offset", module: "GameAssembly.dll" };
+    }
+    if (/(?:^|[._-])dll$/i.test(title)) {
+      return { kind: "Module offset", module: title };
+    }
+    if (/^interfaces$/i.test(title)) {
+      return { kind: "Interface offset", module: "" };
+    }
+    if (/^buttons$/i.test(title)) {
+      return { kind: "Input offset", module: "" };
+    }
+    if (/^general$/i.test(title)) {
+      return { kind: "Offset", module: "" };
+    }
+
+    return { kind: "Class offset", module: "" };
+  }
+
+  function offsetDetailMarkup(field) {
+    const section = field.section || "General";
+    const meta = sectionMeta(section);
+    const schema = /^schemas\./i.test(section) && field.name.includes(".");
+    let className = "";
+    let memberName = "";
+
+    if (schema) {
+      const split = field.name.lastIndexOf(".");
+      className = field.name.slice(0, split);
+      memberName = field.name.slice(split + 1);
+    }
+
+    const items = [["Namespace", field.namespace || section]];
+    if (meta.module) items.push(["Module", meta.module]);
+    items.push(["Kind", meta.kind]);
+    if (className) items.push(["Class", className]);
+    if (memberName) items.push(["Member", memberName]);
+    items.push(["Path", field.path || [section, field.name].filter(Boolean).join(".")]);
+
+    const metaItems = items
+      .map(
+        ([label, value]) =>
+          `<div><dt>${escapeHTML(label)}</dt><dd><code>${escapeHTML(value)}</code></dd></div>`
+      )
+      .join("");
+    const decimal =
+      field.decimal === null || field.decimal === undefined
+        ? ""
+        : `<span class="offset-decimal">(${escapeHTML(formatCount(field.decimal))})</span>`;
+
     return `
-      <div class="offset-row">
-        <code class="offset-name">${escapeHTML(field.name)}</code>
-        <button class="offset-value" type="button" data-copy="${escapeAttr(field.value)}" aria-label="Copy value ${escapeAttr(field.value)} for ${escapeAttr(field.name)}" title="Copy ${escapeAttr(field.value)}">
-          <code>${escapeHTML(field.value)}</code>
-          ${icon("copy", "copy-icon")}
-          ${icon("check", "check-icon")}
+      <div class="offset-detail">
+        <dl class="offset-meta">
+          ${metaItems}
+          <div><dt>Value</dt><dd><code>${escapeHTML(field.value)}</code>${decimal}</dd></div>
+        </dl>
+        <button class="detail-copy" type="button" data-copy="${escapeAttr(field.value)}">
+          ${icon("copy")}
+          <span>Copy value</span>
         </button>
       </div>`;
+  }
+
+  function fieldMarkup(field) {
+    return `
+      <details class="offset-row">
+        <summary class="offset-summary" title="Show offset details">
+          <code class="offset-name">${escapeHTML(field.name)}</code>
+          <button class="offset-value" type="button" data-copy="${escapeAttr(field.value)}" aria-label="Copy value ${escapeAttr(field.value)} for ${escapeAttr(field.name)}" title="Copy ${escapeAttr(field.value)}">
+            <code>${escapeHTML(field.value)}</code>
+            ${icon("copy", "copy-icon")}
+            ${icon("check", "check-icon")}
+          </button>
+          <span class="offset-chevron" aria-hidden="true"></span>
+        </summary>
+        ${offsetDetailMarkup(field)}
+      </details>`;
   }
 
   function groupMarkup(section, index, open) {
@@ -864,7 +1049,12 @@
         ? `UPDATED ${shortDate.format(updated).toUpperCase()}`
         : "";
     const total = result.total;
-    const sections = result.sections;
+    const sections = prepareSections(result.sections);
+    const keyFields = selectKeyOffsets(sections);
+    const displaySections =
+      keyFields.length >= 4
+        ? [{ id: "key-offsets", key: "key-offsets", title: "Key offsets", fields: keyFields }, ...sections]
+        : sections;
 
     document.title = `${game.name} offsets - Ketamine.cc`;
 
@@ -948,15 +1138,21 @@
       return;
     }
 
-    const autoOpen = total <= 1200;
-    groupList.innerHTML = sections
-      .map((section, index) => groupMarkup(section, index, autoOpen || index === 0))
+    const autoOpen = total <= 1200 && displaySections === sections;
+    groupList.innerHTML = displaySections
+      .map((section, index) =>
+        groupMarkup(
+          section,
+          index,
+          section.key === "key-offsets" || (autoOpen || (!keyFields.length && index === 0))
+        )
+      )
       .join("");
 
     const groupNodes = $$("[data-group-index]", groupList);
 
     groupNodes.forEach((node, index) => {
-      const section = sections[index];
+      const section = displaySections[index];
       const body = $("[data-group-body]", node);
       if (!body) return;
 

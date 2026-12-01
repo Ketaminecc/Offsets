@@ -64,12 +64,28 @@ Files are named `<game-slug>-offsets.<ext>`. C++ identifiers are sanitized and
 deduplicated, so large dumps still produce valid constants. The exported file
 always contains the full database, not just the visible 250-row chunk.
 
+## Game page
+
+Two layers make large dumps quicker to scan:
+
+- A pinned **Key offsets** group surfaces up to a dozen of the most useful fields first.
+  Within each group, common fields such as entity lists, local-player pointers,
+  view matrices, health, teams, and weapon data float above the alphabetical
+  remainder. The priority rules live in `IMPORTANT_FIELD_RULES` and
+  `IMPORTANT_SECTION_RULES` in `assets/js/site.js`. Schema sections keep their
+  original order because they are class definitions rather than a hot list.
+- Every offset row is an expandable `<details>` panel. Opening it shows the
+  namespace, module, kind, schema class and member when applicable, full path,
+  and both hexadecimal and decimal values. The value button in the row still
+  copies with one click, and the panel includes a second copy control.
+
 ## Card interaction
 
-Game cards use each title's brand colors for gradients, borders, status dots,
-and masked logos. On devices with a fine pointer, moving the cursor across a
-card tilts it in 3D and moves a soft glare highlight. The effect is disabled for
-touch input and when the user prefers reduced motion.
+Game cards use each title's brand colors for gradients, borders, and status
+dots, while official full-color logos keep each game recognizable. On devices
+with a fine pointer, moving the cursor across a card tilts it in 3D and moves a
+soft glare highlight. The effect is disabled for touch input and when the user
+prefers reduced motion.
 
 ## Preview locally
 
@@ -133,10 +149,12 @@ Custom domain** and point the DNS records at GitHub Pages.
 - **Dumpspace titles** - transparent Steam store logos, with Grounded 2's mark
   from Obsidian's official site
 
-Dumpspace titles use their brand gradients with these logos; any future catalog
-addition without a custom icon still falls back to a generated lettermark. Game
-names, logos, and trademarks belong to their respective owners. This project is
-not affiliated with any game developer or publisher.
+Logos render in their official colors on the brand-tinted cards. Lethal
+Company's black stamp is rendered white so it stays readable on the dark
+background. Any future catalog addition without a custom icon still falls back
+to a generated lettermark. Game names, logos, and trademarks belong to their
+respective owners. This project is not affiliated with any game developer or
+publisher.
 
 ## Notes
 

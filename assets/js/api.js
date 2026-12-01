@@ -169,6 +169,24 @@
     return String(value);
   }
 
+  function scalarToDecimal(value) {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      return Number.isSafeInteger(value) ? value : null;
+    }
+
+    const text = String(value == null ? "" : value).trim();
+    if (/^0x[0-9a-f]+$/i.test(text)) {
+      const parsed = Number.parseInt(text, 16);
+      return Number.isSafeInteger(parsed) ? parsed : null;
+    }
+    if (/^-?\d+$/.test(text)) {
+      const parsed = Number(text);
+      return Number.isSafeInteger(parsed) ? parsed : null;
+    }
+
+    return null;
+  }
+
   function readMeta(source, key) {
     if (!isObject(source)) return "";
     const wanted = metaKey(key);
@@ -260,10 +278,15 @@
       seen.add(name);
 
       const value = scalarToText(entry.value);
+      const path = entry.path.join(".");
       fields.push({
         name,
         value,
-        search: `${title} ${name} ${value}`.toLowerCase()
+        decimal: scalarToDecimal(entry.value),
+        path,
+        namespace: title,
+        section: title,
+        search: `${title} ${path} ${name} ${value}`.toLowerCase()
       });
     }
 
