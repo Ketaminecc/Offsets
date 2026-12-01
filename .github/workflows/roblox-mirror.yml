@@ -1,0 +1,75 @@
+name: Mirror Roblox offsets
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: roblox-mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Fetch imtheo Roblox dump
+        shell: bash
+        run: |
+          set -euo pipefail
+          primary="https://offsets.imtheo.lol"
+          fallback="https://offsets.femboythighs.org"
+          agent="Ketaminecc-Offsets-Mirror/1.0 (+https://github.com/Ketaminecc/Offsets)"
+          tmp="$(mktemp -d)"
+          mkdir -p data
+
+          fetch() {
+            local path="$1"
+            local out="$2"
+            if curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors --max-time 90 \
+              -A "$agent" "$primary$path" -o "$out"; then
+              return 0
+            fi
+            curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors --max-time 90 \
+              -A "$agent" "$fallback$path" -o "$out"
+          }
+
+          fetch "/offsets.json" "data/roblox.json"
+          fetch "/versions" "$tmp/versions.json"
+          python3 .github/scripts/build_roblox_meta.py \
+            data/roblox.json "$tmp/versions.json" data/roblox-meta.json
+
+      - name: Publish mirror
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/roblox.json data/roblox-meta.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/roblox.json data/roblox-meta.json
+          git commit -m "Update Roblox offset mirror"
+
+          if ! git push; then
+            git pull --rebase origin main
+            git push
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Pages deployment
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

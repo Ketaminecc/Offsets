@@ -26,6 +26,13 @@
     "Source-Engine": "Source"
   };
 
+  // imtheo blocks browser requests with CORS, so a scheduled workflow mirrors
+  // its JSON into the site. The mirror is still pulled from the live source.
+  const ROBLOX_MIRROR = "data/roblox.json";
+  const ROBLOX_MIRROR_META = "data/roblox-meta.json";
+  const ROBLOX_LIVE_VERSION =
+    "https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer";
+
   const META_KEYS = new Set([
     "game",
     "build",
@@ -53,6 +60,10 @@
     return new URL(String(path).replace(/^\/+/, ""), API_BASE).href;
   }
 
+  function siteUrl(path) {
+    return new URL(String(path).replace(/^\/+/, ""), window.location.href).href;
+  }
+
   function canonicalName(value) {
     return String(value || "")
       .normalize("NFKD")
@@ -69,6 +80,21 @@
   function msToIso(value) {
     const number = Number(value);
     return Number.isFinite(number) && number > 0 ? new Date(number).toISOString() : "";
+  }
+
+  // imtheo writes "HH:mm DD/MM/YYYY". It has no zone; only used as a fallback
+  // when the versions feed is unavailable.
+  function parseImtheoDate(value) {
+    const match = String(value || "")
+      .trim()
+      .match(/^(\d{1,2}):(\d{2})\s+(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (!match) return "";
+
+    const [, hours, minutes, day, month, year] = match;
+    const date = new Date(
+      Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes))
+    );
+    return Number.isNaN(date.getTime()) ? "" : date.toISOString();
   }
 
   function dumpspaceAllowList() {
@@ -371,6 +397,22 @@
     };
   }
 
+  function normalizeImtheoOffsets(raw, meta) {
+    const extra = meta || {};
+    const build = readMeta(raw, "Roblox Version") || extra.build || "";
+    const updatedAt = extra.updatedAt || parseImtheoDate(readMeta(raw, "Dumped At"));
+
+    return normalizeOffsets(
+      { Offsets: isObject(raw) ? raw.Offsets : null },
+      {
+        name: "Roblox",
+        build,
+        updatedAt,
+        engine: "Roblox"
+      }
+    );
+  }
+
   async function loadKittyCatalog() {
     const payload = await fetchJSON(resolvePath("/api/games"));
     const games = Array.isArray(payload && payload.games) ? payload.games : [];
@@ -480,14 +522,34 @@
     };
   }
 
+  async function loadRobloxMirrorMeta() {
+    const payload = await fetchJSON(siteUrl(ROBLOX_MIRROR_META));
+    const build = String((payload && payload.build) || "").trim();
+    const updatedAt = String((payload && payload.updatedAt) || "").trim();
+    if (!build && !updatedAt) return null;
+    return { build, updatedAt };
+  }
+
+  async function loadRobloxVersion() {
+    const payload = await fetchJSON(ROBLOX_LIVE_VERSION);
+    const buildId = String((payload && payload.clientVersionUpload) || "").trim();
+    if (!buildId) return null;
+    return { buildId, updatedAt: "" };
+  }
+
   async function loadCatalog() {
-    const [kittyResult, dumpspaceResult] = await Promise.allSettled([
+    const [kittyResult, dumpspaceResult, robloxResult] = await Promise.allSettled([
       loadKittyCatalog(),
-      loadDumpspaceCatalog()
+      loadDumpspaceCatalog(),
+      loadRobloxMirrorMeta()
     ]);
 
-    if (kittyResult.status === "rejected" && dumpspaceResult.status === "rejected") {
-      throw kittyResult.reason || dumpspaceResult.reason;
+    if (
+      kittyResult.status === "rejected" &&
+      dumpspaceResult.status === "rejected" &&
+      robloxResult.status === "rejected"
+    ) {
+      throw kittyResult.reason || dumpspaceResult.reason || robloxResult.reason;
     }
 
     const base = kittyResult.status === "fulfilled" ? kittyResult.value : [];
@@ -499,7 +561,7 @@
       if (key) seen.add(key);
     }
 
-    return base.concat(
+    const merged = base.concat(
       extras.filter((game) => {
         const key = canonicalName(game.name);
         if (!key || seen.has(key)) return false;
@@ -507,6 +569,34 @@
         return true;
       })
     );
+
+    const robloxMeta = robloxResult.status === "fulfilled" ? robloxResult.value : null;
+    if (robloxMeta) {
+      const definition = (Array.isArray(config.games) ? config.games : []).find(
+        (game) => game.slug === "roblox"
+      );
+
+      let entry = merged.find((game) => game.slug === "roblox");
+      if (!entry && definition) {
+        entry = {
+          slug: "roblox",
+          name: definition.name,
+          icon: definition.icon,
+          iconWide: definition.iconWide,
+          colors: definition.colors
+        };
+        merged.push(entry);
+      }
+
+      if (entry) {
+        entry.build = robloxMeta.build || entry.build || "";
+        entry.updatedAt = robloxMeta.updatedAt || entry.updatedAt || "";
+        entry.source = "imtheo";
+        entry.endpoint = ROBLOX_MIRROR;
+      }
+    }
+
+    return merged;
   }
 
   function parseDumpspaceClasses(payload) {
@@ -598,17 +688,43 @@
     });
   }
 
-  async function loadOffsets(slug, endpoint, meta) {
-    if (meta && meta.source === "dumpspace") return loadDumpspaceOffsets(meta);
+  async function loadImtheoOffsets(meta) {
+    try {
+      const [raw, mirrorMeta] = await Promise.all([
+        fetchJSON(siteUrl(meta.mirror || ROBLOX_MIRROR)),
+        fetchJSON(siteUrl(meta.mirrorMeta || ROBLOX_MIRROR_META)).catch(() => null)
+      ]);
 
+      if (!isObject(raw) || !isObject(raw.Offsets)) {
+        throw new Error("The Roblox mirror did not contain any offsets.");
+      }
+
+      return normalizeImtheoOffsets(raw, {
+        build: mirrorMeta && mirrorMeta.build,
+        updatedAt: mirrorMeta && mirrorMeta.updatedAt
+      });
+    } catch (error) {
+      console.warn("Ketamine.cc: Roblox mirror unavailable, falling back to KittyHook.", error);
+      return loadKittyOffsets("roblox", null, meta);
+    }
+  }
+
+  async function loadKittyOffsets(slug, endpoint, meta) {
     const path = endpoint || `/games/${encodeURIComponent(slug)}/offsets.json`;
     const raw = await fetchJSON(resolvePath(path));
     return normalizeOffsets(raw, meta);
   }
 
+  async function loadOffsets(slug, endpoint, meta) {
+    if (meta && meta.source === "dumpspace") return loadDumpspaceOffsets(meta);
+    if (meta && meta.source === "imtheo") return loadImtheoOffsets(meta);
+    return loadKittyOffsets(slug, endpoint, meta);
+  }
+
   window.KETAMINE_API = {
     loadCatalog,
     loadOffsets,
+    loadRobloxVersion,
     loadSteamBuild,
     normalizeOffsets
   };

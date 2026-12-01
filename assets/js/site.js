@@ -884,8 +884,8 @@
     const seen = new Set();
 
     for (const field of candidates) {
-      const key = `${field.section}\u0000${field.name}`;
-      if (seen.has(key)) continue;
+      const key = String(field.name || "").toLowerCase();
+      if (!key || seen.has(key)) continue;
       seen.add(key);
       selected.push(field);
       if (selected.length === 12) break;
@@ -1065,16 +1065,25 @@
   }
 
   function renderLiveBuild(root, game, build) {
-    if (!game.steamAppId || !/^\d+$/.test(build)) return;
+    let check = null;
+    let label = "build";
 
-    api
-      .loadSteamBuild(game.steamAppId)
+    if (game.steamAppId) {
+      check = api.loadSteamBuild(game.steamAppId);
+    } else if (game.liveVersion === "roblox") {
+      check = api.loadRobloxVersion();
+      label = "version";
+    }
+
+    if (!check || !build) return;
+
+    check
       .then((live) => {
         if (!live || !live.buildId || live.buildId === build) return;
 
         const note = $("[data-build-note]", root);
         if (note) {
-          note.innerHTML = `The game is on build <code>${escapeHTML(live.buildId)}</code>; this dump is for <code>${escapeHTML(build)}</code>. A newer offset dump has not been published yet.`;
+          note.innerHTML = `The game is on ${label} <code>${escapeHTML(live.buildId)}</code>; this dump is for <code>${escapeHTML(build)}</code>. A newer offset dump has not been published yet.`;
           note.hidden = false;
         }
 
@@ -1086,7 +1095,7 @@
         }
       })
       .catch((error) => {
-        console.warn("Ketamine.cc: could not check the live Steam build.", error);
+        console.warn("Ketamine.cc: could not check the live game build.", error);
       });
   }
 

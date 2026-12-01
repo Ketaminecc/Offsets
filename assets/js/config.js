@@ -57,7 +57,9 @@ window.KETAMINE_CONFIG = {
       slug: "roblox",
       name: "Roblox",
       icon: "assets/icons/roblox.svg",
-      colors: ["#e2231a", "#8f0f0a"]
+      colors: ["#e2231a", "#8f0f0a"],
+      source: "imtheo",
+      liveVersion: "roblox"
     },
     {
       slug: "overwatch2",

@@ -8,18 +8,24 @@ every game page.
 
 ## Live data
 
-The site reads two public sources at runtime:
+The site uses three offset sources:
 
 - **KittyHook** - `https://offsets.kittyhook.vip/api/games` for the catalog and
   `https://offsets.kittyhook.vip/games/<slug>/offsets.json` for offsets.
 - **Dumpspace** - `Games/GameList.json` plus the per-game
   `OffsetsInfo.json.gz`, `ClassesInfo.json.gz`, and `StructsInfo.json.gz` files
   under `https://raw.githubusercontent.com/Spuckwaffel/dumpspace/refs/heads/main/`.
+- **imtheo** - `https://offsets.imtheo.lol/offsets.json` for Roblox. imtheo does
+  not send CORS headers, so the **Mirror Roblox offsets** workflow copies its
+  current dump into `data/roblox.json` and `data/roblox-meta.json` every ten
+  minutes. The workflow validates the JSON and triggers a Pages deployment only
+  when the dump changes. If the mirror is unavailable, the Roblox page falls
+  back to KittyHook.
 
-No offsets are bundled in this repository. The homepage reads both catalogs to
-show a `LATEST` marker (an update within 14 days) or the last update date, and
-each game page fetches its own dump. Dumpspace gzip files are decompressed in the
-browser with `DecompressionStream`.
+The only bundled offset data is that Roblox mirror. The homepage reads the
+catalogs to show a `LATEST` marker (an update within 14 days) or the last update
+date, and each game page fetches its own dump. Dumpspace gzip files are
+decompressed in the browser with `DecompressionStream`.
 
 The normalizer flattens every dump into readable sections. Nested schemas are
 split into smaller groups, and large groups mount 250 rows at a time, so
@@ -86,10 +92,11 @@ Two layers make large dumps quicker to scan:
   `client_dll.dwLocalPlayerController = 0x3E88BE0`, rather than only the hex
   value.
 - The hero shows the dump time in UTC with its relative age. A game can set a
-  `steamAppId` in `config.js`; when the live Steam build is newer than the
-  dump's build, the page shows a `NEW BUILD LIVE` badge and names both builds
-  instead of claiming the old dump is current. Rob Run uses this check through
-  `https://api.steamcmd.net/v1/info/<appid>`.
+  `steamAppId` or `liveVersion` in `config.js`; when the live build is newer
+  than the dump's build, the page shows a `NEW BUILD LIVE` badge and names both
+  builds instead of claiming the old dump is current. Rob Run checks Steam
+  through `https://api.steamcmd.net/v1/info/<appid>`, and Roblox checks the live
+  client version through `clientsettingscdn.roblox.com`.
 
 ## Card interaction
 
@@ -134,6 +141,9 @@ Custom domain** and point the DNS records at GitHub Pages.
 ├── index.html                  Game grid
 ├── game.html                   Live offset page
 ├── 404.html                    Not-found page
+├── data/
+│   ├── roblox.json             Mirrored imtheo Roblox dump
+│   └── roblox-meta.json        Build, publish time, and count for the mirror
 ├── assets/
 │   ├── css/styles.css          Full stylesheet and Minecraftia face
 │   ├── fonts/Minecraftia.woff  Self-hosted UI font
@@ -141,9 +151,13 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── favicon.png             Page-tab icon
 │   └── js/
 │       ├── config.js           Curated catalog, allowlist, and brand colors
-│       ├── api.js              KittyHook + Dumpspace clients and normalizer
+│       ├── api.js              KittyHook + Dumpspace + imtheo clients
 │       └── site.js             Rendering, search, tilt, and downloads
-├── .github/workflows/pages.yml GitHub Pages deployment
+├── .github/
+│   ├── scripts/build_roblox_meta.py
+│   └── workflows/
+│       ├── pages.yml           GitHub Pages deployment
+│       └── roblox-mirror.yml   imtheo Roblox mirror every ten minutes
 └── site.webmanifest
 ```
 
@@ -172,8 +186,9 @@ publisher.
 
 - Offsets change with every game update. A dated dump is a reference, not a
   guarantee.
-- The `LATEST` marker is based on the API or Dumpspace upload timestamp, not on
-  a verified patch check.
+- The `LATEST` marker is based on the API, Dumpspace, or imtheo publish
+  timestamp, not on a verified patch check. The game page's live-build badge is
+  the patch check.
 - Dumpspace class and struct data is large (often tens of thousands of fields).
   Opening a game page can therefore download several megabytes before the
   database and download menu are ready.
