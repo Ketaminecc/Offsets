@@ -62,7 +62,8 @@ database in the browser:
 
 Files are named `<game-slug>-offsets.<ext>`. C++ identifiers are sanitized and
 deduplicated, so large dumps still produce valid constants. The exported file
-always contains the full database, not just the visible 250-row chunk.
+always contains the full database, not just the visible 250-row chunk. Download
+metadata and the JSON `source` field are branded as `ketamine.cc`.
 
 ## Game page
 

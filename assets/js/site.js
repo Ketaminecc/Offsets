@@ -1108,7 +1108,7 @@
         build,
         updatedAt: updated ? updated.toISOString() : "",
         engine,
-        source: game.source || (String(game.slug).startsWith("ds-") ? "dumpspace" : "kittyhook"),
+        source: "ketamine.cc",
         count: total
       };
 
