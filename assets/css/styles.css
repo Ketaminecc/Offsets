@@ -304,6 +304,13 @@ svg {
   background: var(--surface);
 }
 
+/* On the home page the link occupies the empty left header cell. */
+.site-head > .shop-link:first-child {
+  justify-self: start;
+  margin-right: 0;
+  margin-left: -10px;
+}
+
 .home-main,
 .game-main {
   flex: 1;
@@ -1446,6 +1453,10 @@ body[data-page="not-found"] .page {
   .shop-link {
     padding: 8px;
     margin-right: -8px;
+  }
+
+  .site-head > .shop-link:first-child {
+    margin-left: -8px;
   }
 
   .game-hero {
