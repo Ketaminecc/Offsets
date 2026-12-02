@@ -4,7 +4,8 @@ A static, three-column game-offset index for GitHub Pages. The interface uses
 the self-hosted Minecraftia pixel font; offset names, values, groups, and other
 code-like data stay monospace. The homepage includes instant game search in the
 header, branded 3D cards that follow the cursor, and full-database downloads on
-every game page.
+every game page. The header's **Shop** link points back to the license store at
+`https://www.ketaminecc.website/`; the store links back to `/Offsets/`.
 
 ## Live data
 

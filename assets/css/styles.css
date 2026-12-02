@@ -277,6 +277,33 @@ svg {
   background: var(--surface);
 }
 
+.shop-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  justify-self: end;
+  gap: 7px;
+  padding: 8px 10px;
+  margin-right: -10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.shop-link .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.shop-link:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
 .home-main,
 .game-main {
   flex: 1;
@@ -1414,6 +1441,11 @@ body[data-page="not-found"] .page {
 
   .back-link span {
     display: none;
+  }
+
+  .shop-link {
+    padding: 8px;
+    margin-right: -8px;
   }
 
   .game-hero {
