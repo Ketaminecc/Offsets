@@ -632,6 +632,62 @@ svg {
   overflow-wrap: anywhere;
 }
 
+.source-tabs {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  gap: 3px;
+  padding: 4px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(15, 15, 15, 0.72);
+  overflow-x: auto;
+}
+
+.source-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.source-tab small {
+  color: var(--dim);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.source-tab:hover {
+  color: #fff;
+  background: var(--surface-hover);
+}
+
+.source-tab.is-active {
+  border-color: var(--line);
+  color: #fff;
+  background: var(--surface-raised);
+}
+
+.source-tab.is-active small {
+  color: var(--muted);
+}
+
 .game-toolbar {
   position: sticky;
   z-index: 20;
@@ -1386,6 +1442,15 @@ body[data-page="not-found"] .page {
     gap: 6px 14px;
     margin-top: 10px;
     font-size: 10px;
+  }
+
+  .source-tabs {
+    width: 100%;
+  }
+
+  .source-tab {
+    flex: 1;
+    justify-content: center;
   }
 
   .game-toolbar {

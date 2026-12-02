@@ -21,10 +21,12 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Fetch imtheo Roblox dump
+      - name: Fetch Roblox dumps
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           primary="https://offsets.imtheo.lol"
           fallback="https://dev.imtheo.lol/Offsets"
           agent="Ketaminecc-Offsets-Mirror/1.0 (+https://github.com/Ketaminecc/Offsets)"
@@ -42,29 +44,88 @@ jobs:
               -A "$agent" "$fallback$path" -o "$out"
           }
 
-          fetch "/offsets.json" "data/roblox.json"
-          # The versions feed only supplies the publish timestamp. If it is
-          # unreachable, the script keeps the previous timestamp (or uses the
-          # dump's own "Dumped At"), so an empty list keeps the mirror updating.
-          if ! fetch "/versions" "$tmp/versions.json"; then
-            echo "[]" > "$tmp/versions.json"
+          imtheo_ok=0
+          if fetch "/offsets.json" "$tmp/imtheo-offsets.json"; then
+            # The versions feed only supplies the publish timestamp. If it is
+            # unreachable, the script keeps the previous timestamp (or uses the
+            # dump's own "Dumped At"), so an empty list keeps the mirror updating.
+            if ! fetch "/versions" "$tmp/versions.json"; then
+              echo "[]" > "$tmp/versions.json"
+            fi
+            cp "$tmp/imtheo-offsets.json" "$tmp/imtheo-mirror.json"
+            cp data/roblox-meta.json "$tmp/imtheo-meta.json" 2>/dev/null || true
+            if python3 .github/scripts/build_roblox_meta.py \
+              "$tmp/imtheo-mirror.json" "$tmp/versions.json" "$tmp/imtheo-meta.json"; then
+              cp "$tmp/imtheo-mirror.json" data/roblox.json
+              cp "$tmp/imtheo-meta.json" data/roblox-meta.json
+              imtheo_ok=1
+            else
+              echo "::warning::imtheo dump failed validation; keeping the previous external mirror."
+            fi
+          else
+            echo "::warning::imtheo is unavailable; keeping the previous external mirror."
           fi
-          python3 .github/scripts/build_roblox_meta.py \
-            data/roblox.json "$tmp/versions.json" data/roblox-meta.json
+
+          live_build="$(curl -fsSL --retry 3 --retry-delay 2 --max-time 30 -A "$agent" \
+            "https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer" \
+            | jq -r '.clientVersionUpload // empty' || true)"
+          if [ -z "$live_build" ]; then
+            live_build="$(jq -r '.build // empty' data/roblox-meta.json 2>/dev/null || true)"
+          fi
+          case "$live_build" in
+            version-*) ;;
+            "") ;;
+            *) live_build="version-$live_build" ;;
+          esac
+          echo "Roblox live build: ${live_build:-unknown}"
+
+          internal_ok=0
+          if [ -n "$live_build" ] && \
+            curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -A "$agent" \
+              "https://raw.githubusercontent.com/JustValkz/Offsets/main/$live_build/offsets.json" \
+              -o "$tmp/valkz-offsets.json" && \
+            curl -fsSL --retry 3 --retry-delay 2 --max-time 30 -A "$agent" \
+              "https://raw.githubusercontent.com/JustValkz/Offsets/main/$live_build/version" \
+              -o "$tmp/valkz-version"; then
+            updated_at="$(curl -fsSL --max-time 30 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/JustValkz/Offsets/commits?path=$live_build/offsets.json&per_page=1" \
+              | jq -r '.[0].commit.committer.date // empty' || true)"
+            cp data/roblox-internal-meta.json "$tmp/valkz-meta.json" 2>/dev/null || true
+            if python3 .github/scripts/build_roblox_internal.py \
+              "$tmp/valkz-offsets.json" "$tmp/valkz-version" \
+              "$tmp/valkz-mirror.json" "$tmp/valkz-meta.json" \
+              "$live_build" "$updated_at"; then
+              cp "$tmp/valkz-mirror.json" data/roblox-internal.json
+              cp "$tmp/valkz-meta.json" data/roblox-internal-meta.json
+              internal_ok=1
+            else
+              echo "::warning::JustValkz dump for $live_build failed validation; keeping the previous internal mirror."
+            fi
+          else
+            echo "::warning::JustValkz has no dump for $live_build yet; keeping the previous internal mirror."
+          fi
+
+          if [ "$imtheo_ok" -ne 1 ] && [ "$internal_ok" -ne 1 ] && \
+            [ ! -s data/roblox.json ] && [ ! -s data/roblox-internal.json ]; then
+            echo "::error::No Roblox data is available."
+            exit 1
+          fi
 
       - name: Publish mirror
         id: publish
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- data/roblox.json data/roblox-meta.json; then
+          if git diff --quiet -- data/roblox.json data/roblox-meta.json data/roblox-internal.json data/roblox-internal-meta.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/roblox.json data/roblox-meta.json
+          git add data/roblox.json data/roblox-meta.json data/roblox-internal.json data/roblox-internal-meta.json
           git commit -m "Update Roblox offset mirror"
 
           if ! git push; then

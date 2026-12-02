@@ -59,7 +59,25 @@ window.KETAMINE_CONFIG = {
       icon: "assets/icons/roblox.svg",
       colors: ["#e2231a", "#8f0f0a"],
       source: "imtheo",
-      liveVersion: "roblox"
+      liveVersion: "roblox",
+      modes: [
+        {
+          id: "external",
+          label: "External",
+          provider: "Theo",
+          source: "imtheo",
+          mirror: "data/roblox.json",
+          mirrorMeta: "data/roblox-meta.json"
+        },
+        {
+          id: "internal",
+          label: "Internal",
+          provider: "Valkz",
+          source: "valkz",
+          mirror: "data/roblox-internal.json",
+          mirrorMeta: "data/roblox-internal-meta.json"
+        }
+      ]
     },
     {
       slug: "overwatch2",

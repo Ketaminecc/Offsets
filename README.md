@@ -8,20 +8,20 @@ every game page.
 
 ## Live data
 
-The site uses three offset sources:
+The site uses four offset sources:
 
 - **KittyHook** - `https://offsets.kittyhook.vip/api/games` for the catalog and
   `https://offsets.kittyhook.vip/games/<slug>/offsets.json` for offsets.
 - **Dumpspace** - `Games/GameList.json` plus the per-game
   `OffsetsInfo.json.gz`, `ClassesInfo.json.gz`, and `StructsInfo.json.gz` files
   under `https://raw.githubusercontent.com/Spuckwaffel/dumpspace/refs/heads/main/`.
-- **imtheo** - `https://offsets.imtheo.lol/offsets.json` for Roblox. imtheo does
-  not send CORS headers, so the **Mirror Roblox offsets** workflow copies its
-  current dump into `data/roblox.json` and `data/roblox-meta.json` every ten
-  minutes. `https://dev.imtheo.lol/Offsets` is the fallback when the primary host
-  is down. The workflow validates the JSON and triggers a Pages deployment only
-  when the dump changes. If the mirror is unavailable, the Roblox page falls
-  back to KittyHook.
+- **imtheo** - `https://offsets.imtheo.lol/offsets.json` for the Roblox
+  **External** tab. imtheo does not send CORS headers, so the **Mirror Roblox
+  offsets** workflow copies its current dump into `data/roblox.json` and
+  `data/roblox-meta.json` every ten minutes. `https://dev.imtheo.lol/Offsets` is
+  the fallback when the primary host is down. The workflow validates the JSON
+  and triggers a Pages deployment only when the dump changes. If the mirror is
+  unavailable, the External tab falls back to KittyHook.
 
   Two normalizations keep the mirror idempotent: imtheo's per-session
   `Humanoid.PlatformStatePointer` is dropped because it changes on every fetch
@@ -31,7 +31,17 @@ The site uses three offset sources:
   publish time (or uses the dump's `Dumped At` value on a first run). Expect the
   mirror to commit only when imtheo publishes a new build.
 
-The only bundled offset data is that Roblox mirror. The homepage reads the
+- **JustValkz/Offsets** - `https://github.com/JustValkz/Offsets` for the Roblox
+  **Internal** tab. The workflow looks for
+  `version-<liveBuild>/offsets.json` and `version-<liveBuild>/version`, validates
+  that the metadata matches the directory and that every offset is a scalar, then
+  mirrors it into `data/roblox-internal.json` and
+  `data/roblox-internal-meta.json`. If the current build has no dump, the last
+  internal mirror stays in place and the page shows the build mismatch note.
+  Internal and external offsets use different bases, so they are kept as separate
+  tabs and downloads rather than merged.
+
+The only bundled offset data is those two Roblox mirrors. The homepage reads the
 catalogs to show a `LATEST` marker (an update within 14 days) or the last update
 date, and each game page fetches its own dump. Dumpspace gzip files are
 decompressed in the browser with `DecompressionStream`.
@@ -152,8 +162,10 @@ Custom domain** and point the DNS records at GitHub Pages.
 ├── game.html                   Live offset page
 ├── 404.html                    Not-found page
 ├── data/
-│   ├── roblox.json             Mirrored imtheo Roblox dump
-│   └── roblox-meta.json        Build, publish time, and count for the mirror
+│   ├── roblox.json             Mirrored imtheo external Roblox dump
+│   ├── roblox-meta.json        Build, publish time, and count for the external dump
+│   ├── roblox-internal.json    Mirrored JustValkz internal Roblox dump
+│   └── roblox-internal-meta.json  Build, publish time, and count for the internal dump
 ├── assets/
 │   ├── css/styles.css          Full stylesheet and Minecraftia face
 │   ├── fonts/Minecraftia.woff  Self-hosted UI font
@@ -161,13 +173,14 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── favicon.png             Page-tab icon
 │   └── js/
 │       ├── config.js           Curated catalog, allowlist, and brand colors
-│       ├── api.js              KittyHook + Dumpspace + imtheo clients
-│       └── site.js             Rendering, search, tilt, and downloads
+│       ├── api.js              KittyHook + Dumpspace + imtheo + Valkz clients
+│       └── site.js             Rendering, search, tabs, tilt, and downloads
 ├── .github/
 │   ├── scripts/build_roblox_meta.py
+│   ├── scripts/build_roblox_internal.py
 │   └── workflows/
 │       ├── pages.yml           GitHub Pages deployment
-│       └── roblox-mirror.yml   imtheo Roblox mirror every ten minutes
+│       └── roblox-mirror.yml   Roblox external + internal mirror every ten minutes
 └── site.webmanifest
 ```
 

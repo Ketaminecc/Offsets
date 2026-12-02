@@ -30,6 +30,8 @@
   // its JSON into the site. The mirror is still pulled from the live source.
   const ROBLOX_MIRROR = "data/roblox.json";
   const ROBLOX_MIRROR_META = "data/roblox-meta.json";
+  const ROBLOX_INTERNAL_MIRROR = "data/roblox-internal.json";
+  const ROBLOX_INTERNAL_MIRROR_META = "data/roblox-internal-meta.json";
   const ROBLOX_LIVE_VERSION =
     "https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer";
 
@@ -709,6 +711,22 @@
     }
   }
 
+  async function loadValkzOffsets(meta) {
+    const [raw, mirrorMeta] = await Promise.all([
+      fetchJSON(siteUrl(meta.mirror || ROBLOX_INTERNAL_MIRROR)),
+      fetchJSON(siteUrl(meta.mirrorMeta || ROBLOX_INTERNAL_MIRROR_META)).catch(() => null)
+    ]);
+
+    if (!isObject(raw) || !isObject(raw.Offsets)) {
+      throw new Error("The internal Roblox mirror did not contain any offsets.");
+    }
+
+    return normalizeImtheoOffsets(raw, {
+      build: mirrorMeta && mirrorMeta.build,
+      updatedAt: mirrorMeta && mirrorMeta.updatedAt
+    });
+  }
+
   async function loadKittyOffsets(slug, endpoint, meta) {
     const path = endpoint || `/games/${encodeURIComponent(slug)}/offsets.json`;
     const raw = await fetchJSON(resolvePath(path));
@@ -718,6 +736,7 @@
   async function loadOffsets(slug, endpoint, meta) {
     if (meta && meta.source === "dumpspace") return loadDumpspaceOffsets(meta);
     if (meta && meta.source === "imtheo") return loadImtheoOffsets(meta);
+    if (meta && meta.source === "valkz") return loadValkzOffsets(meta);
     return loadKittyOffsets(slug, endpoint, meta);
   }
 
