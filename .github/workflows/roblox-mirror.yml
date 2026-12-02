@@ -80,31 +80,36 @@ jobs:
           echo "Roblox live build: ${live_build:-unknown}"
 
           internal_ok=0
-          if [ -n "$live_build" ] && \
+          mkdir -p "$tmp/valkz"
+          fetch_valkz() {
+            local path="$1"
+            local out="$2"
             curl -fsSL --retry 3 --retry-delay 2 --max-time 60 -A "$agent" \
-              "https://raw.githubusercontent.com/JustValkz/Offsets/main/$live_build/offsets.json" \
-              -o "$tmp/valkz-offsets.json" && \
-            curl -fsSL --retry 3 --retry-delay 2 --max-time 30 -A "$agent" \
-              "https://raw.githubusercontent.com/JustValkz/Offsets/main/$live_build/version" \
-              -o "$tmp/valkz-version"; then
+              "https://raw.githubusercontent.com/JustValkz/Offsets/main/$path" -o "$out"
+          }
+          if [ -n "$live_build" ] && \
+            fetch_valkz "$live_build/internal-offsets.hpp" "$tmp/valkz/internal-offsets.hpp" && \
+            fetch_valkz "$live_build/hyperion.hpp" "$tmp/valkz/hyperion.hpp" && \
+            fetch_valkz "$live_build/luau-structs.hpp" "$tmp/valkz/luau-structs.hpp" && \
+            fetch_valkz "$live_build/encryptions.hpp" "$tmp/valkz/encryptions.hpp" && \
+            fetch_valkz "$live_build/version" "$tmp/valkz/version"; then
             updated_at="$(curl -fsSL --max-time 30 \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/JustValkz/Offsets/commits?path=$live_build/offsets.json&per_page=1" \
+              "https://api.github.com/repos/JustValkz/Offsets/commits?path=$live_build/internal-offsets.hpp&per_page=1" \
               | jq -r '.[0].commit.committer.date // empty' || true)"
             cp data/roblox-internal-meta.json "$tmp/valkz-meta.json" 2>/dev/null || true
             if python3 .github/scripts/build_roblox_internal.py \
-              "$tmp/valkz-offsets.json" "$tmp/valkz-version" \
-              "$tmp/valkz-mirror.json" "$tmp/valkz-meta.json" \
+              "$tmp/valkz" "$tmp/valkz-mirror.json" "$tmp/valkz-meta.json" \
               "$live_build" "$updated_at"; then
               cp "$tmp/valkz-mirror.json" data/roblox-internal.json
               cp "$tmp/valkz-meta.json" data/roblox-internal-meta.json
               internal_ok=1
             else
-              echo "::warning::JustValkz dump for $live_build failed validation; keeping the previous internal mirror."
+              echo "::warning::JustValkz internal dump for $live_build failed validation; keeping the previous internal mirror."
             fi
           else
-            echo "::warning::JustValkz has no dump for $live_build yet; keeping the previous internal mirror."
+            echo "::warning::JustValkz has no internal dump for $live_build yet; keeping the previous internal mirror."
           fi
 
           if [ "$imtheo_ok" -ne 1 ] && [ "$internal_ok" -ne 1 ] && \

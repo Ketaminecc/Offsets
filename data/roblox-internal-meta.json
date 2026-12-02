@@ -4,6 +4,12 @@
   "kind": "internal",
   "build": "version-a6be0dc9d0dd480e",
   "updatedAt": "2026-12-01T03:05:00Z",
-  "count": 875,
-  "dumper": "Valkz Dumper 1.0"
+  "count": 275,
+  "dumper": "Valkz Dumper 1.0",
+  "components": {
+    "executor": 63,
+    "hyperion": 19,
+    "luauStructs": 179,
+    "luauEncryption": 14
+  }
 }

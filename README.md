@@ -32,14 +32,16 @@ The site uses four offset sources:
   mirror to commit only when imtheo publishes a new build.
 
 - **JustValkz/Offsets** - `https://github.com/JustValkz/Offsets` for the Roblox
-  **Internal** tab. The workflow looks for
-  `version-<liveBuild>/offsets.json` and `version-<liveBuild>/version`, validates
-  that the metadata matches the directory and that every offset is a scalar, then
-  mirrors it into `data/roblox-internal.json` and
-  `data/roblox-internal-meta.json`. If the current build has no dump, the last
-  internal mirror stays in place and the page shows the build mismatch note.
-  Internal and external offsets use different bases, so they are kept as separate
-  tabs and downloads rather than merged.
+  **Internal** tab. The workflow reads the current build's
+  `internal-offsets.hpp`, `hyperion.hpp`, `luau-structs.hpp`, `encryptions.hpp`,
+  and `version` files. It mirrors only internal data: the executor RVAs,
+  Hyperion PE layout constants, Luau struct fields, and Luau field-encryption
+  shuffles. General game classes such as Camera, Humanoid, Player, and
+  VisualEngine are deliberately excluded, so the Internal tab does not repeat
+  external offsets like LocalPlayer or ViewMatrix. If the current build has no
+  complete dump, the last internal mirror stays in place and the page shows the
+  build mismatch note. Internal and external offsets are kept as separate tabs
+  and downloads rather than merged.
 
 The only bundled offset data is those two Roblox mirrors. The homepage reads the
 catalogs to show a `LATEST` marker (an update within 14 days) or the last update

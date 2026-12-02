@@ -1164,7 +1164,8 @@
         : "";
     const total = result.total;
     const sections = prepareSections(result.sections);
-    const keyFields = selectKeyOffsets(sections, game).map((field) => {
+    const keySource = activeMode ? { ...game, ...activeMode } : game;
+    const keyFields = selectKeyOffsets(sections, keySource).map((field) => {
       if (!field.section || !field.section.startsWith("Classes.")) return field;
       return { ...field, name: `${field.section.slice("Classes.".length)}.${field.name}` };
     });

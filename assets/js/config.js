@@ -75,7 +75,27 @@ window.KETAMINE_CONFIG = {
           provider: "Valkz",
           source: "valkz",
           mirror: "data/roblox-internal.json",
-          mirrorMeta: "data/roblox-internal-meta.json"
+          mirrorMeta: "data/roblox-internal-meta.json",
+          // Internal-only data: executor RVAs, Hyperion PE metadata, and Luau
+          // struct/encryption layouts. Keep these visible before the full dump.
+          keyOffsets: [
+            "Core.GetLuaState",
+            "Core.Luau_Execute",
+            "Core.LuaVM_Load",
+            "Core.GetCapabilities",
+            "Core.GetCurrentThreadIdentity",
+            "Core.Impersonator",
+            "Core.KTable",
+            "Core.OpCodeLookupTable",
+            "Globals.FFlagListPointer",
+            "Globals.FakeDataModelPointer",
+            "Globals.IdentityPtr",
+            "Globals.BytecodeSignSeedPtr",
+            "Globals.VmLoadTimerTls",
+            "TaskScheduler.RawScheduler",
+            "Hyperion.lua_rva",
+            "Hyperion.identity_rva"
+          ]
         }
       ]
     },
