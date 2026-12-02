@@ -98,7 +98,20 @@ window.KETAMINE_CONFIG = {
       icon: "assets/icons/robrun.png",
       iconWide: true,
       colors: ["#2f7fd1", "#d9a441"],
-      steamAppId: 4262460
+      steamAppId: 4262460,
+      // KittyHook exposes Rob Run as a class dump, so name-only matching
+      // picks unrelated fields. Surface the useful game offsets instead.
+      keyOffsets: [
+        "Classes.BattleCharacterModel.Transform",
+        "Classes.BattleCharacterModel.IsDead",
+        "Classes.BattleCharacterModel.Weapon",
+        "Classes.WorldEntitiesModel.BattleCharacters",
+        "Classes.HealthModel._health",
+        "Classes.HealthModel._isDead",
+        "Classes.CharacterTransformModel.X",
+        "Classes.CharacterTransformModel.Y",
+        "Classes.CharacterTransformModel.Z"
+      ]
     },
     {
       slug: "retrac",

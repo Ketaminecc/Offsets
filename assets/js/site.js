@@ -880,7 +880,32 @@
     return sections;
   }
 
-  function selectKeyOffsets(sections) {
+  function selectKeyOffsets(sections, game) {
+    const configured = game && Array.isArray(game.keyOffsets) ? game.keyOffsets : [];
+
+    if (configured.length) {
+      const byPath = new Map();
+
+      for (const section of sections) {
+        for (const field of section.fields) {
+          byPath.set(field.path, field);
+          byPath.set(`${section.title}.${field.name}`, field);
+        }
+      }
+
+      const selected = [];
+      const seen = new Set();
+
+      for (const key of configured) {
+        const field = byPath.get(key);
+        if (!field || seen.has(field.path)) continue;
+        seen.add(field.path);
+        selected.push(field);
+      }
+
+      if (selected.length >= 4) return selected;
+    }
+
     const candidates = [];
 
     for (const section of sections) {
@@ -1079,7 +1104,7 @@
     return parts.join("");
   }
 
-  function renderLiveBuild(root, game, build) {
+  function renderLiveBuild(root, game, build, dumpUpdated) {
     let check = null;
     let label = "build";
 
@@ -1092,9 +1117,16 @@
 
     if (!check || !build) return;
 
+    const dumpTime = dumpUpdated instanceof Date ? dumpUpdated.getTime() : 0;
+
     check
       .then((live) => {
         if (!live || !live.buildId || live.buildId === build) return;
+
+        // Some sources keep their own build label and only bump the publish
+        // time. If the dump was published after the live build, trust it.
+        const liveTime = parseDate(live.updatedAt);
+        if (dumpTime && liveTime && dumpTime > liveTime.getTime()) return;
 
         const note = $("[data-build-note]", root);
         if (note) {
@@ -1132,7 +1164,10 @@
         : "";
     const total = result.total;
     const sections = prepareSections(result.sections);
-    const keyFields = selectKeyOffsets(sections);
+    const keyFields = selectKeyOffsets(sections, game).map((field) => {
+      if (!field.section || !field.section.startsWith("Classes.")) return field;
+      return { ...field, name: `${field.section.slice("Classes.".length)}.${field.name}` };
+    });
     const displaySections =
       keyFields.length >= 4
         ? [{ id: "key-offsets", key: "key-offsets", title: "Key offsets", fields: keyFields }, ...sections]
@@ -1157,7 +1192,6 @@
                 const href = `game.html?game=${encodeURIComponent(game.slug)}&mode=${encodeURIComponent(mode.id)}`;
                 return `<a class="source-tab${selected ? " is-active" : ""}" href="${href}"${selected ? ' aria-current="page"' : ""}>
                   <span>${escapeHTML(mode.label)}</span>
-                  ${mode.provider ? `<small>${escapeHTML(mode.provider)}</small>` : ""}
                 </a>`;
               })
               .join("")}
@@ -1190,7 +1224,7 @@
       <div class="search-results" data-search-results hidden></div>
       <div class="group-list" data-group-list></div>`;
 
-    renderLiveBuild(root, game, build);
+    renderLiveBuild(root, game, build, updated);
 
     const input = $("#offset-search", root);
     const searchResults = $("[data-search-results]", root);

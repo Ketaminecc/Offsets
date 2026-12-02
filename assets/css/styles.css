@@ -648,29 +648,24 @@ svg {
 
 .source-tab {
   display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 18px;
   border: 1px solid transparent;
   border-radius: 5px;
   color: var(--muted);
   font-size: 10px;
   letter-spacing: 0.05em;
   line-height: 1;
+  text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
   transition:
     color 0.15s ease,
     background 0.15s ease,
     border-color 0.15s ease;
-}
-
-.source-tab small {
-  color: var(--dim);
-  font-size: 8px;
-  letter-spacing: 0.04em;
-  text-transform: none;
 }
 
 .source-tab:hover {
@@ -682,10 +677,6 @@ svg {
   border-color: var(--line);
   color: #fff;
   background: var(--surface-raised);
-}
-
-.source-tab.is-active small {
-  color: var(--muted);
 }
 
 .game-toolbar {
