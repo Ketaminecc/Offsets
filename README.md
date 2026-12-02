@@ -116,9 +116,11 @@ Two layers make large dumps quicker to scan:
   `steamAppId` or `liveVersion` in `config.js`; when the live build is newer
   than the dump's build label, the page shows a `NEW BUILD LIVE` badge and
   names both values instead of silently treating them as equal. The badge is a
-  label mismatch, not proof that the offsets changed. Rob Run checks Steam
-  through `https://api.steamcmd.net/v1/info/<appid>`, and Roblox checks the live
-  client version through `clientsettingscdn.roblox.com`.
+  label mismatch, not proof that the offsets changed. Steam-backed games use
+  `https://api.steamcmd.net/v1/info/<appid>`, and Roblox checks the live client
+  version through `clientsettingscdn.roblox.com`. Rob Run sets
+  `liveBuildCheck: false` because KittyHook's build label can lag Steam while
+  the dump itself stays current.
 
 ## Card interaction
 

@@ -1105,6 +1105,8 @@
   }
 
   function renderLiveBuild(root, game, build, dumpUpdated) {
+    if (game.liveBuildCheck === false) return;
+
     let check = null;
     let label = "build";
 

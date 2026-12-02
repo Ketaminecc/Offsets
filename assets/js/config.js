@@ -119,6 +119,10 @@ window.KETAMINE_CONFIG = {
       iconWide: true,
       colors: ["#2f7fd1", "#d9a441"],
       steamAppId: 4262460,
+      // KittyHook keeps its own Rob Run build label and can lag Steam by a
+      // build even while the dump stays current. Trust the source instead of
+      // flagging every Steam depot update as a new build.
+      liveBuildCheck: false,
       // KittyHook exposes Rob Run as a class dump, so name-only matching
       // picks unrelated fields. Surface the useful game offsets instead.
       keyOffsets: [
