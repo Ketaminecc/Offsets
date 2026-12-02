@@ -18,9 +18,18 @@ The site uses three offset sources:
 - **imtheo** - `https://offsets.imtheo.lol/offsets.json` for Roblox. imtheo does
   not send CORS headers, so the **Mirror Roblox offsets** workflow copies its
   current dump into `data/roblox.json` and `data/roblox-meta.json` every ten
-  minutes. The workflow validates the JSON and triggers a Pages deployment only
+  minutes. `https://dev.imtheo.lol/Offsets` is the fallback when the primary host
+  is down. The workflow validates the JSON and triggers a Pages deployment only
   when the dump changes. If the mirror is unavailable, the Roblox page falls
   back to KittyHook.
+
+  Two normalizations keep the mirror idempotent: imtheo's per-session
+  `Humanoid.PlatformStatePointer` is dropped because it changes on every fetch
+  and is not counted in `Total Offsets`, and publish timestamps are truncated to
+  whole minutes because the versions feed refreshes sub-minute. If the versions
+  feed fails, the workflow writes an empty list and the script keeps the previous
+  publish time (or uses the dump's `Dumped At` value on a first run). Expect the
+  mirror to commit only when imtheo publishes a new build.
 
 The only bundled offset data is that Roblox mirror. The homepage reads the
 catalogs to show a `LATEST` marker (an update within 14 days) or the last update

@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           primary="https://offsets.imtheo.lol"
-          fallback="https://offsets.femboythighs.org"
+          fallback="https://dev.imtheo.lol/Offsets"
           agent="Ketaminecc-Offsets-Mirror/1.0 (+https://github.com/Ketaminecc/Offsets)"
           tmp="$(mktemp -d)"
           mkdir -p data
@@ -43,7 +43,12 @@ jobs:
           }
 
           fetch "/offsets.json" "data/roblox.json"
-          fetch "/versions" "$tmp/versions.json"
+          # The versions feed only supplies the publish timestamp. If it is
+          # unreachable, the script keeps the previous timestamp (or uses the
+          # dump's own "Dumped At"), so an empty list keeps the mirror updating.
+          if ! fetch "/versions" "$tmp/versions.json"; then
+            echo "[]" > "$tmp/versions.json"
+          fi
           python3 .github/scripts/build_roblox_meta.py \
             data/roblox.json "$tmp/versions.json" data/roblox-meta.json
 
