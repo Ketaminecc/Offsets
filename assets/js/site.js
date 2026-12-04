@@ -1441,10 +1441,15 @@
       document.title = `${game.name}${modeLabel} offsets - Ketamine.cc`;
       showLoading(root, game, activeMode);
 
-      const catalogPromise = api.loadCatalog().catch((error) => {
-        console.warn("Ketamine.cc: catalog unavailable, using the offset dump.", error);
-        return null;
-      });
+      // Rob Run uses a bundled mirror that already carries its build and
+      // timestamp, so do not block the page on the full live catalog.
+      const catalogPromise =
+        game.source === "robrun"
+          ? Promise.resolve(null)
+          : api.loadCatalog().catch((error) => {
+              console.warn("Ketamine.cc: catalog unavailable, using the offset dump.", error);
+              return null;
+            });
 
       const offsetsPromise = api.loadOffsets(game.slug, null, loadGame);
 

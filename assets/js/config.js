@@ -123,6 +123,12 @@ window.KETAMINE_CONFIG = {
       // build even while the dump stays current. Trust the source instead of
       // flagging every Steam depot update as a new build.
       liveBuildCheck: false,
+      // The live KittyHook dump is a ~110 MB Unity class dump. The scheduled
+      // mirror workflow extracts the game's own fields into a compact file so
+      // the page does not have to download or normalize the whole engine.
+      source: "robrun",
+      mirror: "data/robrun.json",
+      mirrorMeta: "data/robrun-meta.json",
       // KittyHook exposes Rob Run as a class dump, so name-only matching
       // picks unrelated fields. Surface the useful game offsets instead.
       keyOffsets: [

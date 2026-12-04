@@ -34,6 +34,10 @@
   const ROBLOX_INTERNAL_MIRROR_META = "data/roblox-internal-meta.json";
   const ROBLOX_LIVE_VERSION =
     "https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer";
+  // Rob Run's live dump is ~110 MB. The mirror workflow extracts only the
+  // game's own field offsets, so never fall back to the live class dump.
+  const ROBRUN_MIRROR = "data/robrun.json";
+  const ROBRUN_MIRROR_META = "data/robrun-meta.json";
 
   const META_KEYS = new Set([
     "game",
@@ -727,6 +731,24 @@
     });
   }
 
+  async function loadRobrunOffsets(meta) {
+    const [raw, mirrorMeta] = await Promise.all([
+      fetchJSON(siteUrl(meta.mirror || ROBRUN_MIRROR)),
+      fetchJSON(siteUrl(meta.mirrorMeta || ROBRUN_MIRROR_META)).catch(() => null)
+    ]);
+
+    if (!isObject(raw) || !isObject(raw.Classes)) {
+      throw new Error("The Rob Run mirror did not contain any offsets.");
+    }
+
+    return normalizeOffsets(raw, {
+      name: "Rob Run",
+      build: (mirrorMeta && mirrorMeta.build) || "",
+      updatedAt: (mirrorMeta && mirrorMeta.updatedAt) || "",
+      engine: "Unity"
+    });
+  }
+
   async function loadKittyOffsets(slug, endpoint, meta) {
     const path = endpoint || `/games/${encodeURIComponent(slug)}/offsets.json`;
     const raw = await fetchJSON(resolvePath(path));
@@ -737,6 +759,7 @@
     if (meta && meta.source === "dumpspace") return loadDumpspaceOffsets(meta);
     if (meta && meta.source === "imtheo") return loadImtheoOffsets(meta);
     if (meta && meta.source === "valkz") return loadValkzOffsets(meta);
+    if (meta && meta.source === "robrun") return loadRobrunOffsets(meta);
     return loadKittyOffsets(slug, endpoint, meta);
   }
 

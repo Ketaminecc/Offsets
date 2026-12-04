@@ -9,7 +9,7 @@ every game page. The header's **Shop** link points back to the license store at
 
 ## Live data
 
-The site uses four offset sources:
+The site uses five offset sources:
 
 - **KittyHook** - `https://offsets.kittyhook.vip/api/games` for the catalog and
   `https://offsets.kittyhook.vip/games/<slug>/offsets.json` for offsets.
@@ -44,10 +44,19 @@ The site uses four offset sources:
   build mismatch note. Internal and external offsets are kept as separate tabs
   and downloads rather than merged.
 
-The only bundled offset data is those two Roblox mirrors. The homepage reads the
-catalogs to show a `LATEST` marker (an update within 14 days) or the last update
-date, and each game page fetches its own dump. Dumpspace gzip files are
-decompressed in the browser with `DecompressionStream`.
+- **KittyHook Rob Run class dump** - KittyHook publishes Rob Run as a Unity
+  class dump (`/games/robrun/offsets.json`). It is roughly 110 MB because it
+  contains every engine type, method, parameter, and enum value. The **Mirror
+  Rob Run offsets** workflow extracts only the game's own field offsets
+  (`Models`, `Game`, and `ClientCore` namespaces) into `data/robrun.json` and
+  `data/robrun-meta.json`. It checks the small catalog first and skips the big
+  download when `updated_at` has not changed. The page never falls back to the
+  raw class dump, so it cannot freeze on the full engine metadata again.
+
+The bundled offset data is the two Roblox mirrors and the Rob Run mirror. The
+homepage reads the catalogs to show a `LATEST` marker (an update within 14 days)
+or the last update date, and each game page fetches its own dump. Dumpspace gzip
+files are decompressed in the browser with `DecompressionStream`.
 
 The normalizer flattens every dump into readable sections. Nested schemas are
 split into smaller groups, and large groups mount 250 rows at a time, so
@@ -170,7 +179,9 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── roblox.json             Mirrored imtheo external Roblox dump
 │   ├── roblox-meta.json        Build, publish time, and count for the external dump
 │   ├── roblox-internal.json    Mirrored JustValkz internal Roblox dump
-│   └── roblox-internal-meta.json  Build, publish time, and count for the internal dump
+│   ├── roblox-internal-meta.json  Build, publish time, and count for the internal dump
+│   ├── robrun.json             Compact Rob Run field-offset mirror
+│   └── robrun-meta.json        Build, publish time, and count for Rob Run
 ├── assets/
 │   ├── css/styles.css          Full stylesheet and Minecraftia face
 │   ├── fonts/Minecraftia.woff  Self-hosted UI font
@@ -178,14 +189,16 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── favicon.png             Page-tab icon
 │   └── js/
 │       ├── config.js           Curated catalog, allowlist, and brand colors
-│       ├── api.js              KittyHook + Dumpspace + imtheo + Valkz clients
+│       ├── api.js              KittyHook + Dumpspace + imtheo + Valkz + Rob Run clients
 │       └── site.js             Rendering, search, tabs, tilt, and downloads
 ├── .github/
 │   ├── scripts/build_roblox_meta.py
 │   ├── scripts/build_roblox_internal.py
+│   ├── scripts/build_robrun_mirror.py
 │   └── workflows/
 │       ├── pages.yml           GitHub Pages deployment
-│       └── roblox-mirror.yml   Roblox external + internal mirror every ten minutes
+│       ├── roblox-mirror.yml   Roblox external + internal mirror every ten minutes
+│       └── robrun-mirror.yml   Compact Rob Run mirror, checked every thirty minutes
 └── site.webmanifest
 ```
 
