@@ -4,6 +4,12 @@ on:
   schedule:
     # The catalog is checked first, so unchanged runs only cost a tiny request.
     - cron: "13,43 * * * *"
+  # Validate changes to the mirror pipeline immediately instead of waiting for
+  # the next scheduled slot.
+  push:
+    paths:
+      - ".github/workflows/robrun-mirror.yml"
+      - ".github/scripts/build_robrun_mirror.py"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +23,7 @@ concurrency:
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out
         uses: actions/checkout@v5
@@ -24,18 +31,33 @@ jobs:
       - name: Fetch and build mirror
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           agent="Ketaminecc-Offsets-Mirror/1.0 (+https://github.com/Ketaminecc/Offsets)"
           api="https://offsets.kittyhook.vip/api/games"
           dump="https://offsets.kittyhook.vip/games/robrun/offsets.json"
+          tmp="$(mktemp -d)"
+          diag="${RUNNER_TEMP:-/tmp}/robrun-diag"
+          mkdir -p "$diag"
 
-          remote_updated="$(curl -fsSL --retry 3 --retry-delay 3 --max-time 30 \
-            -A "$agent" "$api" \
-            | jq -r '.games[] | select(.slug == "robrun") | .updated_at' || true)"
+          catalog_status="$(curl -sS -L --retry 3 --retry-delay 3 --max-time 30 \
+            -A "$agent" -H "Accept: application/json" \
+            -o "$tmp/catalog.json" -w '%{http_code}' "$api" || true)"
+          printf '%s' "$catalog_status" > "$diag/catalog-status.txt"
+          cp "$tmp/catalog.json" "$diag/catalog-body.txt" 2>/dev/null || true
+          echo "catalog HTTP $catalog_status, $(wc -c < "$tmp/catalog.json" 2>/dev/null || echo 0) bytes"
+          if [ "$catalog_status" != "200" ]; then
+            echo "::error::KittyHook catalog returned HTTP ${catalog_status:-no-response}"
+            exit 1
+          fi
+
+          remote_updated="$(jq -r '.games[] | select(.slug == "robrun") | .updated_at' \
+            "$tmp/catalog.json" 2>"$diag/jq-error.txt" || true)"
           local_updated="$(jq -r '.updatedAt // empty' data/robrun-meta.json 2>/dev/null || true)"
           local_format="$(jq -r '.format // 0' data/robrun-meta.json 2>/dev/null || true)"
           expected_format="$(python3 -c \
-            'import sys; sys.path.insert(0, ".github/scripts"); from build_robrun_mirror import MIRROR_FORMAT; print(MIRROR_FORMAT)')"
+            'import sys; sys.path.insert(0, ".github/scripts"); from build_robrun_mirror import MIRROR_FORMAT; print(MIRROR_FORMAT)' \
+            2>"$diag/format-error.txt" || true)"
+          printf '%s' "$expected_format" > "$diag/expected-format.txt"
 
           if [ "$local_format" = "$expected_format" ] && [ -n "$remote_updated" ] && \
             [ "$remote_updated" = "$local_updated" ]; then
@@ -43,11 +65,50 @@ jobs:
             exit 0
           fi
 
-          tmp="$(mktemp -d)"
-          curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors --max-time 300 \
-            -A "$agent" "$dump" -o "$tmp/robrun.json"
-          python3 .github/scripts/build_robrun_mirror.py \
-            "$tmp/robrun.json" data/robrun.json data/robrun-meta.json "$remote_updated"
+          dump_status="$(curl -sS -L --retry 4 --retry-delay 5 --retry-all-errors --max-time 600 \
+            --compressed -A "$agent" -H "Accept: application/json" \
+            -o "$tmp/robrun.json" -w '%{http_code}' "$dump" || true)"
+          printf '%s' "$dump_status" > "$diag/dump-status.txt"
+          cp "$tmp/robrun.json" "$diag/dump-body.txt" 2>/dev/null || true
+          echo "dump HTTP $dump_status, $(wc -c < "$tmp/robrun.json" 2>/dev/null || echo 0) bytes"
+          if [ "$dump_status" != "200" ]; then
+            echo "::error::KittyHook dump returned HTTP ${dump_status:-no-response}"
+            exit 1
+          fi
+
+          if ! python3 .github/scripts/build_robrun_mirror.py \
+            "$tmp/robrun.json" data/robrun.json data/robrun-meta.json "$remote_updated" \
+            2>"$diag/build-error.txt"; then
+            echo "::error::build_robrun_mirror failed: $(head -c 300 "$diag/build-error.txt" | tr '\n' ' ')"
+            exit 1
+          fi
+
+      - name: Record failure diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          set -uo pipefail
+          diag="${RUNNER_TEMP:-/tmp}/robrun-diag"
+          {
+            echo "run=$GITHUB_RUN_ID"
+            echo "sha=$GITHUB_SHA"
+            echo "date=$(date -u +%FT%TZ)"
+            for file in catalog-status.txt dump-status.txt expected-format.txt jq-error.txt format-error.txt build-error.txt; do
+              echo "--- $file ---"
+              head -c 800 "$diag/$file" 2>/dev/null || true
+              echo
+            done
+            for file in catalog-body.txt dump-body.txt; do
+              echo "--- $file (first 800 bytes) ---"
+              head -c 800 "$diag/$file" 2>/dev/null || true
+              echo
+            done
+          } > data/robrun-debug.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/robrun-debug.txt
+          git commit -m "chore: record Rob Run mirror diagnostics"
+          git push || (git pull --rebase origin main && git push)
 
       - name: Publish mirror
         id: publish
