@@ -437,6 +437,36 @@
     }));
   }
 
+  function dumpspacePlatforms(game) {
+    const platforms = Array.isArray(game.platforms) ? game.platforms : [];
+    const valid = [];
+
+    for (const platform of platforms) {
+      if (!platform || typeof platform !== "object") continue;
+      const location = String(platform.location || "").trim();
+      const hash = String(platform.hash || "").trim().toLowerCase();
+      if (!location || !/^[a-z0-9]{4,64}$/i.test(hash)) continue;
+      valid.push({ location, hash, uploaded: Number(platform.uploaded) || 0 });
+    }
+
+    if (valid.length) return valid;
+
+    // Older catalogs exposed a single location/hash at the game level.
+    const location = String(game.location || "").trim();
+    const hash = String(game.hash || "").trim().toLowerCase();
+    if (!location || !/^[a-z0-9]{4,64}$/i.test(hash)) return [];
+    return [{ location, hash, uploaded: Number(game.uploaded) || 0 }];
+  }
+
+  function dumpspaceDirectory(engineFolder, location) {
+    const path = String(location || "")
+      .split("/")
+      .filter(Boolean)
+      .map((part) => encodeURIComponent(part))
+      .join("/");
+    return `Games/${encodeURIComponent(engineFolder)}/${path}/`;
+  }
+
   async function loadDumpspaceCatalog() {
     const allowed = dumpspaceAllowList();
     if (!allowed.size) return [];
@@ -449,47 +479,52 @@
       if (!game || typeof game !== "object") continue;
 
       const name = String(game.name || "").trim();
-      const location = String(game.location || "").trim();
       const engineFolder = String(game.engine || "").trim();
-      const hash = String(game.hash || "").trim().toLowerCase();
-      if (!name || !location || !engineFolder || !/^[a-z0-9]{4,64}$/i.test(hash)) continue;
+      if (!name || !engineFolder) continue;
 
       const match = allowed.get(canonicalName(name));
       if (!match) continue;
 
-      const uploaded = Number(game.uploaded) || 0;
-      const directory = `Games/${engineFolder}/${encodeURIComponent(location)}/`;
+      const platforms = dumpspacePlatforms(game);
+      if (!platforms.length) continue;
+
+      platforms.sort((first, second) => second.uploaded - first.uploaded);
+      const primary = platforms[0];
       const engine = DUMPSPACE_ENGINES[engineFolder] || engineFolder;
+      const directories = platforms.map((platform) =>
+        dumpspaceDirectory(engineFolder, platform.location)
+      );
+      const directory = directories[0];
       let entry = byName.get(match.key);
 
       if (!entry) {
         entry = {
-          slug: `ds-${hash}`,
+          slug: `ds-${primary.hash}`,
           name: match.name,
           colors: match.colors,
           icon: match.icon,
           iconWide: match.iconWide,
           engine,
-          uploaded,
+          uploaded: primary.uploaded,
           directory,
-          directories: [directory]
+          directories
         };
         byName.set(match.key, entry);
         continue;
       }
 
-      if (!entry.directories.includes(directory)) entry.directories.push(directory);
-
-      if (uploaded >= entry.uploaded) {
-        entry.slug = `ds-${hash}`;
+      if (primary.uploaded >= entry.uploaded) {
+        entry.slug = `ds-${primary.hash}`;
         entry.name = match.name;
         entry.colors = match.colors;
         entry.icon = match.icon;
         entry.iconWide = match.iconWide;
         entry.engine = engine;
-        entry.uploaded = uploaded;
+        entry.uploaded = primary.uploaded;
         entry.directory = directory;
-        entry.directories = [directory, ...entry.directories.filter((item) => item !== directory)];
+        entry.directories = Array.from(new Set([...directories, ...entry.directories]));
+      } else {
+        entry.directories = Array.from(new Set([...entry.directories, ...directories]));
       }
     }
 
