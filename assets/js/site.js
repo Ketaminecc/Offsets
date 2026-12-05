@@ -725,7 +725,15 @@
     api.loadCatalog()
       .then((catalog) => {
         const bySlug = new Map(catalog.map((game) => [game.slug, game]));
-        const extras = catalog.filter((game) => game.slug && !cards.has(game.slug));
+        // KittyHook lists a few games that only exist as placeholders. Skip
+        // entries with no publish time and no offsets so empty cards such as
+        // Rainbow Six Siege never reach the grid.
+        const extras = catalog.filter(
+          (game) =>
+            game.slug &&
+            !cards.has(game.slug) &&
+            (Boolean(game.updatedAt) || Number(game.offsetCount) > 0)
+        );
 
         if (extras.length) {
           grid.insertAdjacentHTML(
@@ -1104,6 +1112,16 @@
     return parts.join("");
   }
 
+  function renderStaleBuild(root, game, build) {
+    if (!game.staleNote || !game.staleBuildPrefix) return;
+    if (!String(build || "").startsWith(game.staleBuildPrefix)) return;
+
+    const note = $("[data-build-note]", root);
+    if (!note) return;
+    note.textContent = game.staleNote;
+    note.hidden = false;
+  }
+
   function renderLiveBuild(root, game, build, dumpUpdated) {
     if (game.liveBuildCheck === false) return;
 
@@ -1228,6 +1246,7 @@
       <div class="group-list" data-group-list></div>`;
 
     renderLiveBuild(root, game, build, updated);
+    renderStaleBuild(root, game, build);
 
     const input = $("#offset-search", root);
     const searchResults = $("[data-search-results]", root);
@@ -1441,15 +1460,14 @@
       document.title = `${game.name}${modeLabel} offsets - Ketamine.cc`;
       showLoading(root, game, activeMode);
 
-      // Rob Run uses a bundled mirror that already carries its build and
-      // timestamp, so do not block the page on the full live catalog.
-      const catalogPromise =
-        game.source === "robrun"
-          ? Promise.resolve(null)
-          : api.loadCatalog().catch((error) => {
-              console.warn("Ketamine.cc: catalog unavailable, using the offset dump.", error);
-              return null;
-            });
+      // Mirror-backed games bundle their build and timestamp, so do not block
+      // the page on the full live catalog.
+      const catalogPromise = game.mirror
+        ? Promise.resolve(null)
+        : api.loadCatalog().catch((error) => {
+            console.warn("Ketamine.cc: catalog unavailable, using the offset dump.", error);
+            return null;
+          });
 
       const offsetsPromise = api.loadOffsets(game.slug, null, loadGame);
 

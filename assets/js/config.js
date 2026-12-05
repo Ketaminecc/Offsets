@@ -144,6 +144,35 @@ window.KETAMINE_CONFIG = {
       ]
     },
     {
+      slug: "dayz",
+      name: "DayZ",
+      icon: "assets/icons/dayz.png",
+      iconWide: true,
+      colors: ["#8a9a55", "#2f3a22"],
+      // dayz-data labels its cache by executable version, not Steam's numeric
+      // build id, so do not compare the two.
+      liveBuildCheck: false,
+      // The newest public cache is still 1.29.163709. DayZ 1.30 shipped on
+      // Oct 15, 2026, so warn until the upstream repo publishes a 1.30 cache.
+      staleBuildPrefix: "1.29.",
+      staleNote:
+        "DayZ 1.30 (Badlands) shipped on Oct 15, 2026. This is the last validated 1.29.163709 cache, so some offsets may not work on the current client. The mirror updates automatically when dayz-data publishes a 1.30 cache.",
+      source: "dayz",
+      mirror: "data/dayz.json",
+      mirrorMeta: "data/dayz-meta.json",
+      keyOffsets: [
+        "Symbols.camera.active_state",
+        "Symbols.camera.fov_update",
+        "Symbols.camera.manager",
+        "Structs.camera.transform_position",
+        "Structs.camera.transform_rotation",
+        "Symbols.session.host_address",
+        "Symbols.session.host_name",
+        "Symbols.input.player_controller_aim",
+        "Structs.event.handlers"
+      ]
+    },
+    {
       slug: "retrac",
       name: "Retrac",
       icon: "assets/icons/retrac.svg",

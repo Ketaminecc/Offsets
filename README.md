@@ -9,7 +9,7 @@ every game page. The header's **Shop** link points back to the license store at
 
 ## Live data
 
-The site uses five offset sources:
+The site uses six offset sources:
 
 - **KittyHook** - `https://offsets.kittyhook.vip/api/games` for the catalog and
   `https://offsets.kittyhook.vip/games/<slug>/offsets.json` for offsets.
@@ -52,10 +52,23 @@ The site uses five offset sources:
   has not changed. The page never falls back to the raw class dump, so a future
   schema change cannot freeze it on full engine metadata.
 
-The bundled offset data is the two Roblox mirrors and the Rob Run mirror. The
-homepage reads the catalogs to show a `LATEST` marker (an update within 14 days)
-or the last update date, and each game page fetches its own dump. Dumpspace gzip
-files are decompressed in the browser with `DecompressionStream`.
+- **dayz-plugins/dayz-data** - structured DayZ caches under
+  `builds/<version>.json`, bound to an exact `DayZ_x64.exe` SHA-256 and carrying
+  check bytes for every symbol. The **Mirror DayZ offsets** workflow clones the
+  repository every six hours, picks the newest versioned cache, and rebuilds
+  `data/dayz.json` and `data/dayz-meta.json` only when the build or its commit
+  time changes. The cache is flattened into `Symbols`, `Structs`, `Events`, and
+  `Globals` sections. The newest public cache is `1.29.163709`, verified on
+  October 4, 2026; DayZ 1.30 (Badlands) shipped on October 15, 2026, so the page
+  shows a stale-build note until `dayz-data` publishes a 1.30 cache. The mirror
+  does not use Cr0mb's dumper because that dump is pre-1.30 and most of its
+  values are fallbacks.
+
+The bundled offset data is the two Roblox mirrors, the Rob Run mirror, and the
+DayZ mirror. The homepage reads the catalogs and mirror metadata to show a
+`LATEST` marker (an update within 14 days) or the last update date, and each
+game page fetches its own dump. Dumpspace gzip files are decompressed in the
+browser with `DecompressionStream`.
 
 The normalizer flattens every dump into readable sections. Nested schemas are
 split into smaller groups, and large groups mount 250 rows at a time, so
@@ -75,7 +88,7 @@ The curated catalog lives in [`assets/js/config.js`](assets/js/config.js):
 { slug: "rust", name: "Rust", icon: "assets/icons/rust.png", colors: ["#d94f32", "#7a2418"] }
 ```
 
-- `games` lists the 13 KittyHook titles with local icons and brand colors.
+- `games` lists the 14 curated titles with local icons and brand colors.
 - `dumpspaceGames` is an allowlist of 34 popular Dumpspace titles. Each entry
   can provide a display name, one or more `match` names, and brand `colors`.
   Only these games appear; the rest of Dumpspace's catalog stays hidden.
@@ -85,7 +98,9 @@ The curated catalog lives in [`assets/js/config.js`](assets/js/config.js):
 
 Any new KittyHook game is appended automatically with a lettermark icon, so the
 index keeps up without a code change. Adding a custom transparent icon and an
-`iconWide` flag for a wordmark is optional.
+`iconWide` flag for a wordmark is optional. KittyHook placeholders with no
+publish time and zero offsets are skipped, which keeps empty entries such as
+Rainbow Six Siege off the grid.
 
 ## Downloads
 
@@ -180,7 +195,9 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── roblox-internal.json    Mirrored JustValkz internal Roblox dump
 │   ├── roblox-internal-meta.json  Build, publish time, and count for the internal dump
 │   ├── robrun.json             Compact Rob Run field-offset mirror
-│   └── robrun-meta.json        Build, publish time, and count for Rob Run
+│   ├── robrun-meta.json        Build, publish time, and count for Rob Run
+│   ├── dayz.json               Structured DayZ symbol/struct/event mirror
+│   └── dayz-meta.json          Build, publish time, and count for DayZ
 ├── assets/
 │   ├── css/styles.css          Full stylesheet and Minecraftia face
 │   ├── fonts/Minecraftia.woff  Self-hosted UI font
@@ -188,16 +205,18 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── favicon.png             Page-tab icon
 │   └── js/
 │       ├── config.js           Curated catalog, allowlist, and brand colors
-│       ├── api.js              KittyHook + Dumpspace + imtheo + Valkz + Rob Run clients
+│       ├── api.js              KittyHook + Dumpspace + imtheo + Valkz + mirror clients
 │       └── site.js             Rendering, search, tabs, tilt, and downloads
 ├── .github/
 │   ├── scripts/build_roblox_meta.py
 │   ├── scripts/build_roblox_internal.py
 │   ├── scripts/build_robrun_mirror.py
+│   ├── scripts/build_dayz_mirror.py
 │   └── workflows/
 │       ├── pages.yml           GitHub Pages deployment
 │       ├── roblox-mirror.yml   Roblox external + internal mirror every ten minutes
-│       └── robrun-mirror.yml   Compact Rob Run mirror, checked every thirty minutes
+│       ├── robrun-mirror.yml   Compact Rob Run mirror, checked every thirty minutes
+│       └── dayz-mirror.yml     DayZ cache mirror, checked every six hours
 └── site.webmanifest
 ```
 
@@ -208,6 +227,7 @@ Custom domain** and point the DNS records at GitHub Pages.
 - **Fortnite, Roblox, FiveM** - Simple Icons
 - **Overwatch 2** - Overwatch circle logo (Wikimedia Commons)
 - **Blood Strike, Rob Run** - official wordmarks from SteamGridDB
+- **DayZ** - official Steam wordmark, trimmed to its transparent bounds
 - **Wardogs** - wolf mark cropped from the official logo
 - **Retrac** - local lettermark
 - **Deadlock** - official wordmark from playdeadlock.com

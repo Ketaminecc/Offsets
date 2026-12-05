@@ -38,6 +38,8 @@
   // game's own field offsets, so never fall back to the live class dump.
   const ROBRUN_MIRROR = "data/robrun.json";
   const ROBRUN_MIRROR_META = "data/robrun-meta.json";
+  const DAYZ_MIRROR = "data/dayz.json";
+  const DAYZ_MIRROR_META = "data/dayz-meta.json";
 
   const META_KEYS = new Set([
     "game",
@@ -563,12 +565,16 @@
     };
   }
 
-  async function loadRobloxMirrorMeta() {
-    const payload = await fetchJSON(siteUrl(ROBLOX_MIRROR_META));
+  async function loadMirrorMeta(path) {
+    const payload = await fetchJSON(siteUrl(path));
     const build = String((payload && payload.build) || "").trim();
     const updatedAt = String((payload && payload.updatedAt) || "").trim();
     if (!build && !updatedAt) return null;
     return { build, updatedAt };
+  }
+
+  async function loadRobloxMirrorMeta() {
+    return loadMirrorMeta(ROBLOX_MIRROR_META);
   }
 
   async function loadRobloxVersion() {
@@ -579,18 +585,20 @@
   }
 
   async function loadCatalog() {
-    const [kittyResult, dumpspaceResult, robloxResult] = await Promise.allSettled([
+    const [kittyResult, dumpspaceResult, robloxResult, dayzResult] = await Promise.allSettled([
       loadKittyCatalog(),
       loadDumpspaceCatalog(),
-      loadRobloxMirrorMeta()
+      loadRobloxMirrorMeta(),
+      loadMirrorMeta(DAYZ_MIRROR_META)
     ]);
 
     if (
       kittyResult.status === "rejected" &&
       dumpspaceResult.status === "rejected" &&
-      robloxResult.status === "rejected"
+      robloxResult.status === "rejected" &&
+      dayzResult.status === "rejected"
     ) {
-      throw kittyResult.reason || dumpspaceResult.reason || robloxResult.reason;
+      throw kittyResult.reason || dumpspaceResult.reason || robloxResult.reason || dayzResult.reason;
     }
 
     const base = kittyResult.status === "fulfilled" ? kittyResult.value : [];
@@ -634,6 +642,32 @@
         entry.updatedAt = robloxMeta.updatedAt || entry.updatedAt || "";
         entry.source = "imtheo";
         entry.endpoint = ROBLOX_MIRROR;
+      }
+    }
+
+    const dayzMeta = dayzResult.status === "fulfilled" ? dayzResult.value : null;
+    if (dayzMeta) {
+      const definition = (Array.isArray(config.games) ? config.games : []).find(
+        (game) => game.slug === "dayz"
+      );
+
+      let entry = merged.find((game) => game.slug === "dayz");
+      if (!entry && definition) {
+        entry = {
+          slug: "dayz",
+          name: definition.name,
+          icon: definition.icon,
+          iconWide: definition.iconWide,
+          colors: definition.colors
+        };
+        merged.push(entry);
+      }
+
+      if (entry) {
+        entry.build = dayzMeta.build || entry.build || "";
+        entry.updatedAt = dayzMeta.updatedAt || entry.updatedAt || "";
+        entry.source = "dayz";
+        entry.endpoint = DAYZ_MIRROR;
       }
     }
 
@@ -766,21 +800,45 @@
     });
   }
 
-  async function loadRobrunOffsets(meta) {
+  async function loadMirrorOffsets(meta, options) {
+    const settings = options || {};
     const [raw, mirrorMeta] = await Promise.all([
-      fetchJSON(siteUrl(meta.mirror || ROBRUN_MIRROR)),
-      fetchJSON(siteUrl(meta.mirrorMeta || ROBRUN_MIRROR_META)).catch(() => null)
+      fetchJSON(siteUrl(meta.mirror || settings.mirror)),
+      fetchJSON(siteUrl(meta.mirrorMeta || settings.mirrorMeta)).catch(() => null)
     ]);
 
-    if (!isObject(raw) || !isObject(raw.Classes)) {
-      throw new Error("The Rob Run mirror did not contain any offsets.");
+    if (!isObject(raw) || !settings.hasData(raw)) {
+      throw new Error(settings.error || "The offset mirror did not contain any offsets.");
     }
 
     return normalizeOffsets(raw, {
-      name: "Rob Run",
+      name: settings.name,
       build: (mirrorMeta && mirrorMeta.build) || "",
       updatedAt: (mirrorMeta && mirrorMeta.updatedAt) || "",
-      engine: "Unity"
+      engine: settings.engine
+    });
+  }
+
+  async function loadRobrunOffsets(meta) {
+    return loadMirrorOffsets(meta, {
+      mirror: ROBRUN_MIRROR,
+      mirrorMeta: ROBRUN_MIRROR_META,
+      name: "Rob Run",
+      engine: "Unity",
+      hasData: (raw) => isObject(raw.Classes),
+      error: "The Rob Run mirror did not contain any offsets."
+    });
+  }
+
+  async function loadDayzOffsets(meta) {
+    return loadMirrorOffsets(meta, {
+      mirror: DAYZ_MIRROR,
+      mirrorMeta: DAYZ_MIRROR_META,
+      name: "DayZ",
+      engine: "Enfusion",
+      hasData: (raw) =>
+        isObject(raw.Symbols) || isObject(raw.Structs) || isObject(raw.Events),
+      error: "The DayZ mirror did not contain any offsets."
     });
   }
 
@@ -795,6 +853,7 @@
     if (meta && meta.source === "imtheo") return loadImtheoOffsets(meta);
     if (meta && meta.source === "valkz") return loadValkzOffsets(meta);
     if (meta && meta.source === "robrun") return loadRobrunOffsets(meta);
+    if (meta && meta.source === "dayz") return loadDayzOffsets(meta);
     return loadKittyOffsets(slug, endpoint, meta);
   }
 

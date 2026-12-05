@@ -1,0 +1,126 @@
+name: Mirror DayZ offsets
+
+on:
+  schedule:
+    # DayZ caches are published per executable build, so a six-hour check is
+    # enough to pick up a new one without polling the repository constantly.
+    - cron: "23 */6 * * *"
+  # Validate changes to the mirror pipeline immediately instead of waiting for
+  # the next scheduled slot.
+  push:
+    paths:
+      - ".github/workflows/dayz-mirror.yml"
+      - ".github/scripts/build_dayz_mirror.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: dayz-mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Fetch and build mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          repo="$tmp/dayz-data"
+
+          for attempt in 1 2 3; do
+            if git clone --depth 1 --quiet https://github.com/dayz-plugins/dayz-data.git "$repo"; then
+              break
+            fi
+            rm -rf "$repo"
+            if [ "$attempt" = "3" ]; then
+              echo "::error::could not clone dayz-plugins/dayz-data"
+              exit 1
+            fi
+            sleep 5
+          done
+
+          build_file="$(python3 - "$repo/builds" <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path(sys.argv[1])
+          candidates = []
+          for path in root.glob("*.json"):
+              match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", path.stem)
+              if match:
+                  candidates.append((tuple(int(part) for part in match.groups()), path))
+
+          if not candidates:
+              raise SystemExit("no versioned build cache found")
+
+          print(max(candidates)[1])
+          PY
+          )"
+
+          build_version="$(basename "$build_file" .json)"
+          upstream_updated="$(git -C "$repo" log -1 --format=%cI -- "builds/$(basename "$build_file")")"
+          upstream_updated="$(python3 -c \
+            'import sys; from datetime import datetime, timezone; print(datetime.fromisoformat(sys.argv[1]).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))' \
+            "$upstream_updated")"
+
+          local_build="$(jq -r '.build // empty' data/dayz-meta.json 2>/dev/null || true)"
+          local_updated="$(jq -r '.updatedAt // empty' data/dayz-meta.json 2>/dev/null || true)"
+          local_format="$(jq -r '.format // 0' data/dayz-meta.json 2>/dev/null || true)"
+          expected_format="$(python3 -c \
+            'import sys; sys.path.insert(0, ".github/scripts"); from build_dayz_mirror import MIRROR_FORMAT; print(MIRROR_FORMAT)' \
+            2>/dev/null || true)"
+
+          echo "latest cache: $build_version ($upstream_updated)"
+          if [ "$local_format" = "$expected_format" ] && \
+            [ "$local_build" = "$build_version" ] && \
+            [ "$local_updated" = "$upstream_updated" ]; then
+            echo "DayZ cache is unchanged ($build_version); reusing the existing mirror."
+            exit 0
+          fi
+
+          python3 .github/scripts/build_dayz_mirror.py \
+            "$build_file" data/dayz.json data/dayz-meta.json "$upstream_updated"
+
+          built_version="$(jq -r '.build // empty' data/dayz-meta.json)"
+          if [ "$built_version" != "$build_version" ]; then
+            echo "::error::mirror build $built_version does not match cache file $build_version"
+            exit 1
+          fi
+
+      - name: Publish mirror
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/dayz.json data/dayz-meta.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dayz.json data/dayz-meta.json
+          git commit -m "Update DayZ offset mirror"
+
+          if ! git push; then
+            git pull --rebase origin main
+            git push
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Pages deployment
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
