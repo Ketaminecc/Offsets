@@ -44,14 +44,13 @@ The site uses five offset sources:
   build mismatch note. Internal and external offsets are kept as separate tabs
   and downloads rather than merged.
 
-- **KittyHook Rob Run class dump** - KittyHook publishes Rob Run as a Unity
-  class dump (`/games/robrun/offsets.json`). It is roughly 110 MB because it
-  contains every engine type, method, parameter, and enum value. The **Mirror
-  Rob Run offsets** workflow extracts only the game's own field offsets
-  (`Models`, `Game`, and `ClientCore` namespaces) into `data/robrun.json` and
-  `data/robrun-meta.json`. It checks the small catalog first and skips the big
-  download when `updated_at` has not changed. The page never falls back to the
-  raw class dump, so it cannot freeze on the full engine metadata again.
+- **KittyHook Rob Run dump** - KittyHook has published Rob Run in two shapes:
+  a legacy ~110 MB Unity class dump with a `types` array, and a current compact
+  `Classes` object (about 9 KB). The **Mirror Rob Run offsets** workflow
+  normalizes either shape into `data/robrun.json` and `data/robrun-meta.json`.
+  It checks the small catalog first and skips the download when `updated_at`
+  has not changed. The page never falls back to the raw class dump, so a future
+  schema change cannot freeze it on full engine metadata.
 
 The bundled offset data is the two Roblox mirrors and the Rob Run mirror. The
 homepage reads the catalogs to show a `LATEST` marker (an update within 14 days)

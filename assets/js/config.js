@@ -123,24 +123,24 @@ window.KETAMINE_CONFIG = {
       // build even while the dump stays current. Trust the source instead of
       // flagging every Steam depot update as a new build.
       liveBuildCheck: false,
-      // The live KittyHook dump is a ~110 MB Unity class dump. The scheduled
-      // mirror workflow extracts the game's own fields into a compact file so
-      // the page does not have to download or normalize the whole engine.
+      // KittyHook has served Rob Run as both a large Unity class dump and a
+      // compact Classes object. The scheduled mirror normalizes either shape
+      // into one small file so the page never downloads a full engine dump.
       source: "robrun",
       mirror: "data/robrun.json",
       mirrorMeta: "data/robrun-meta.json",
-      // KittyHook exposes Rob Run as a class dump, so name-only matching
-      // picks unrelated fields. Surface the useful game offsets instead.
+      // Surface the game's most useful fields at the top of the page. These
+      // names match KittyHook's current compact dump.
       keyOffsets: [
-        "Classes.BattleCharacterModel.Transform",
-        "Classes.BattleCharacterModel.IsDead",
-        "Classes.BattleCharacterModel.Weapon",
-        "Classes.WorldEntitiesModel.BattleCharacters",
         "Classes.HealthModel._health",
         "Classes.HealthModel._isDead",
-        "Classes.CharacterTransformModel.X",
-        "Classes.CharacterTransformModel.Y",
-        "Classes.CharacterTransformModel.Z"
+        "Classes.HealthModel._maxAmount",
+        "Classes.WorldEntitiesModel._battleCharacters",
+        "Classes.CharacterTransformModel.k__BackingField",
+        "Classes.PlayerBattleModel.k__BackingField",
+        "Classes.WeaponModel._itemInHands",
+        "Classes.InVehicleModel._vehicleType",
+        "Classes.CharacterInterruptModel._aimingModel"
       ]
     },
     {
