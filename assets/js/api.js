@@ -40,6 +40,11 @@
   const ROBRUN_MIRROR_META = "data/robrun-meta.json";
   const DAYZ_MIRROR = "data/dayz.json";
   const DAYZ_MIRROR_META = "data/dayz-meta.json";
+  // KittyHook now challenges datacenter traffic (and sometimes browsers) with
+  // a Cloudflare managed challenge. A scheduled workflow mirrors the catalog
+  // and each compact dump into the site, so pages keep working through it.
+  const KITTY_CATALOG_MIRROR = "data/kitty/kitty-catalog.json";
+  const KITTY_DUMP_MIRROR = "data/kitty/kitty-";
 
   const META_KEYS = new Set([
     "game",
@@ -421,8 +426,7 @@
     );
   }
 
-  async function loadKittyCatalog() {
-    const payload = await fetchJSON(resolvePath("/api/games"));
+  function mapKittyGames(payload, source) {
     const games = Array.isArray(payload && payload.games) ? payload.games : [];
 
     return games.map((game) => ({
@@ -431,12 +435,27 @@
       build: String(game.build || ""),
       updatedAt: String(game.updated_at || ""),
       offsetCount: Number(game.offset_count) || 0,
-      source: "kittyhook",
+      source: source || "kittyhook",
       endpoint:
         game && game.endpoints && typeof game.endpoints.json === "string"
           ? game.endpoints.json
           : `/games/${encodeURIComponent(game.slug || "")}/offsets.json`
     }));
+  }
+
+  async function loadKittyCatalog() {
+    try {
+      const mirrored = await fetchJSON(siteUrl(KITTY_CATALOG_MIRROR));
+      const games = mapKittyGames(mirrored, "kitty-mirror");
+      if (games.length) return games;
+      throw new Error("The KittyHook mirror has no games.");
+    } catch (error) {
+      if (error.status !== 404) {
+        console.warn("Ketamine.cc: KittyHook mirror unavailable, using the live catalog.", error);
+      }
+      const payload = await fetchJSON(resolvePath("/api/games"));
+      return mapKittyGames(payload, "kittyhook");
+    }
   }
 
   function dumpspacePlatforms(game) {
@@ -843,7 +862,19 @@
   }
 
   async function loadKittyOffsets(slug, endpoint, meta) {
-    const path = endpoint || `/games/${encodeURIComponent(slug)}/offsets.json`;
+    const key = String(slug || "").trim().toLowerCase();
+    const mirrorPath = meta && meta.kittyMirror ? meta.kittyMirror : `${KITTY_DUMP_MIRROR}${key}.json`;
+
+    try {
+      const raw = await fetchJSON(siteUrl(mirrorPath));
+      return normalizeOffsets(raw, meta);
+    } catch (error) {
+      if (error.status !== 404) {
+        console.warn("Ketamine.cc: KittyHook mirror miss, trying the live dump.", error);
+      }
+    }
+
+    const path = endpoint || `/games/${encodeURIComponent(key)}/offsets.json`;
     const raw = await fetchJSON(resolvePath(path));
     return normalizeOffsets(raw, meta);
   }

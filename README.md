@@ -4,8 +4,10 @@ A static, three-column game-offset index for GitHub Pages. The interface uses
 the self-hosted Minecraftia pixel font; offset names, values, groups, and other
 code-like data stay monospace. The homepage includes instant game search in the
 header, branded 3D cards that follow the cursor, and full-database downloads on
-every game page. The header's **Shop** link points back to the license store at
-`https://www.ketaminecc.website/`; the store links back to `/Offsets/`.
+every game page. A small mascot chat in the corner answers offset, license, and
+support questions from the data the page already loads. The header's **Shop**
+link points back to the license store at `https://www.ketaminecc.website/`; the
+store links back to `/Offsets/`.
 
 ## Live data
 
@@ -13,6 +15,15 @@ The site uses six offset sources:
 
 - **KittyHook** - `https://offsets.kittyhook.vip/api/games` for the catalog and
   `https://offsets.kittyhook.vip/games/<slug>/offsets.json` for offsets.
+  KittyHook now sits behind a Cloudflare managed challenge that rejects
+  datacenter and scripted clients, so the **Mirror KittyHook offsets** workflow
+  copies the catalog and every compact dump into `data/kitty/`
+  (`kitty-catalog.json`, `kitty-<slug>.json`) twice an hour. Pages read the
+  committed mirror first and only try the live host when a mirrored file is
+  missing. Roblox and Rob Run keep their dedicated mirrors, and the empty
+  upstream `r6` placeholder is skipped. When the challenge blocks a run, the
+  workflow exits successfully and keeps the previous snapshot, so a Cloudflare
+  incident cannot blank the index.
 - **Dumpspace** - `Games/GameList.json` plus the per-game
   `OffsetsInfo.json.gz`, `ClassesInfo.json.gz`, and `StructsInfo.json.gz` files
   under `https://raw.githubusercontent.com/Spuckwaffel/dumpspace/refs/heads/main/`.
@@ -64,11 +75,11 @@ The site uses six offset sources:
   does not use Cr0mb's dumper because that dump is pre-1.30 and most of its
   values are fallbacks.
 
-The bundled offset data is the two Roblox mirrors, the Rob Run mirror, and the
-DayZ mirror. The homepage reads the catalogs and mirror metadata to show a
-`LATEST` marker (an update within 14 days) or the last update date, and each
-game page fetches its own dump. Dumpspace gzip files are decompressed in the
-browser with `DecompressionStream`.
+The bundled offset data is the KittyHook catalog mirror, the two Roblox
+mirrors, the Rob Run mirror, and the DayZ mirror. The homepage reads the
+catalogs and mirror metadata to show a `LATEST` marker (an update within 14
+days) or the last update date, and each game page fetches its own dump.
+Dumpspace gzip files are decompressed in the browser with `DecompressionStream`.
 
 The normalizer flattens every dump into readable sections. Nested schemas are
 split into smaller groups, and large groups mount 250 rows at a time, so
@@ -154,6 +165,25 @@ with a fine pointer, moving the cursor across a card tilts it in 3D and moves a
 soft glare highlight. The effect is disabled for touch input and when the user
 prefers reduced motion.
 
+## Mascot chat
+
+The stand mascot in the bottom-right corner is **Keta**, a browser-only chat
+helper. It answers from the same catalog and dumps as the page: offset questions
+("Where's Fortnite's ViewMatrix?"), product and license questions ("What
+products do you sell?"), and key, refund, and support questions. On a game page
+a bare question such as "where is gworld" searches the dump that is already
+loaded; elsewhere the needed KittyHook mirror is fetched once and cached in
+memory. Matches can be copied with one click, and when a dump uses a different
+name the reply lists related camera, matrix, or entity fields. Nothing is sent
+to a server.
+
+The **Mascots** toggle in the header hides the launcher (the only mascot left on
+the site) and remembers the choice in `localStorage`; `mascot-boot.js` applies
+it before paint to avoid a flash. The decorative shelf, perch, peek, footer, and
+corner mascots were removed. The store has its own copy of the chat with the
+same toggle and the same `ketamine.mascots` preference, so one site's choice
+carries to the other.
+
 ## Preview locally
 
 The site is static, but browsers block API requests from `file://` pages. Use a
@@ -190,6 +220,9 @@ Custom domain** and point the DNS records at GitHub Pages.
 ├── game.html                   Live offset page
 ├── 404.html                    Not-found page
 ├── data/
+│   ├── kitty/
+│   │   ├── kitty-catalog.json  Mirrored KittyHook catalog
+│   │   └── kitty-<slug>.json   Mirrored KittyHook dumps (11 games)
 │   ├── roblox.json             Mirrored imtheo external Roblox dump
 │   ├── roblox-meta.json        Build, publish time, and count for the external dump
 │   ├── roblox-internal.json    Mirrored JustValkz internal Roblox dump
@@ -202,11 +235,14 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── css/styles.css          Full stylesheet and Minecraftia face
 │   ├── fonts/Minecraftia.woff  Self-hosted UI font
 │   ├── icons/                  Transparent game icons
+│   ├── mascots/                Mascot cutouts (only the chat launcher is used)
 │   ├── favicon.png             Page-tab icon
 │   └── js/
 │       ├── config.js           Curated catalog, allowlist, and brand colors
 │       ├── api.js              KittyHook + Dumpspace + imtheo + Valkz + mirror clients
-│       └── site.js             Rendering, search, tabs, tilt, and downloads
+│       ├── site.js             Rendering, search, tabs, tilt, and downloads
+│       ├── mascot-boot.js      Pre-paint mascot preference
+│       └── mascot-chat.js      Keta chat UI and intents
 ├── .github/
 │   ├── scripts/build_roblox_meta.py
 │   ├── scripts/build_roblox_internal.py
@@ -216,6 +252,7 @@ Custom domain** and point the DNS records at GitHub Pages.
 │       ├── pages.yml           GitHub Pages deployment
 │       ├── roblox-mirror.yml   Roblox external + internal mirror every ten minutes
 │       ├── robrun-mirror.yml   Compact Rob Run mirror, checked every thirty minutes
+│       ├── kitty-mirror.yml    KittyHook catalog + dump mirror, checked twice an hour
 │       └── dayz-mirror.yml     DayZ cache mirror, checked every six hours
 └── site.webmanifest
 ```

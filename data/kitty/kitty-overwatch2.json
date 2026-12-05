@@ -1,0 +1,49 @@
+{
+  "Game": "Overwatch 2",
+  "Build": "v2.14.0.0 (Latest Patch)",
+  "UpdatedAt": "2026-11-21T19:30:15.664Z",
+  "Provider": "kittyhook.vip",
+  "Process": "Overwatch.exe",
+  "Engine": "Tank Engine / Blizzard ECS",
+  "AntiCheat": "Blizzard Warden",
+  "Offsets": {
+    "Globals": {
+      "Address_viewmatrix_base": "0x38DC230",
+      "Address_entity_base": "0x3935908",
+      "GlobalAdmin": "0x38DC230",
+      "EntityAdmin": "0x3935908",
+      "LiveGameAdmin": "0x3935908"
+    },
+    "ViewMatrix": {
+      "Offset_EncryptedPtr1": "0x5C0",
+      "Offset_EncryptedPtr2": "0x48",
+      "Offset_View_Sub": "0x140",
+      "Offset_Proj_Sub": "0xB0"
+    },
+    "Components": {
+      "TYPE_VELOCITY": "0x1",
+      "TYPE_TEAM": "0x2",
+      "TYPE_STAT": "0x3",
+      "TYPE_MODEL": "0x4",
+      "TYPE_HEALTH": "0x5",
+      "TYPE_OUTLINE": "0x6",
+      "TYPE_SKILL": "0x7",
+      "TYPE_HERO_ID": "0x8"
+    },
+    "HealthComponent": {
+      "CurrentHealth": "0xE0",
+      "MaxHealth": "0xDC",
+      "Armor": "0xE4",
+      "Barrier": "0xE8"
+    },
+    "ModelComponent": {
+      "BoneArray": "0x20",
+      "BoneCount": "0x28",
+      "Position": "0x50",
+      "Rotation": "0x60"
+    },
+    "TeamComponent": {
+      "TeamID": "0x2C"
+    }
+  }
+}

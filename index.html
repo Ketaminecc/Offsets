@@ -14,11 +14,13 @@
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/Minecraftia.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=24">
+  <link rel="stylesheet" href="assets/css/styles.css?v=26">
   <noscript><style>.game-search { display: none; }</style></noscript>
-  <script src="assets/js/config.js?v=23" defer></script>
-  <script src="assets/js/api.js?v=23" defer></script>
-  <script src="assets/js/site.js?v=23" defer></script>
+  <script src="assets/js/mascot-boot.js?v=1"></script>
+  <script src="assets/js/config.js?v=25" defer></script>
+  <script src="assets/js/api.js?v=25" defer></script>
+  <script src="assets/js/site.js?v=25" defer></script>
+  <script src="assets/js/mascot-chat.js?v=2" defer></script>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Skip to games</a>
@@ -41,19 +43,22 @@
         <label class="sr-only" for="game-search">Search games</label>
         <input id="game-search" type="search" placeholder="Search games..." autocomplete="off" spellcheck="false" aria-controls="game-grid">
       </div>
+      <button class="mascot-toggle" type="button" data-mascot-toggle aria-pressed="true" aria-label="Hide mascots" title="Hide mascots">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 4.5 7.8 9h8.4L19 4.5V14a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V4.5Z"></path>
+          <path d="M9.5 12.5h.01"></path>
+          <path d="M14.5 12.5h.01"></path>
+          <path d="M9.5 16c1.5 1 3.5 1 5 0"></path>
+        </svg>
+        <span>Mascots</span>
+      </button>
     </header>
 
     <main class="home-main" id="main">
       <h1 class="sr-only">Ketamine.cc game offsets</h1>
-      <div class="mascot-shelf" aria-hidden="true">
-        <img src="assets/mascots/mascot-lie.webp" alt="" width="732" height="496" decoding="async">
-      </div>
       <div class="game-grid" id="game-grid" data-game-grid aria-live="polite"></div>
       <p class="grid-empty" data-grid-empty role="status" hidden>No games match that search.</p>
       <p class="data-note" data-grid-note hidden>Live status is unavailable right now.</p>
-      <div class="mascot-perch" aria-hidden="true">
-        <img src="assets/mascots/mascot-hug.webp" alt="" width="411" height="560" loading="lazy" decoding="async">
-      </div>
       <noscript>
         <p class="data-note">
           JavaScript is required to load live offsets.
@@ -74,10 +79,6 @@
         </p>
       </noscript>
     </main>
-  </div>
-
-  <div class="mascot-corner" aria-hidden="true">
-    <img src="assets/mascots/mascot-stand.webp" alt="" width="245" height="760" loading="lazy" decoding="async">
   </div>
 </body>
 </html>

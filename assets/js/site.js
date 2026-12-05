@@ -1184,6 +1184,31 @@
         : "";
     const total = result.total;
     const sections = prepareSections(result.sections);
+
+    // The mascot chat reads this instead of re-fetching the dump.
+    window.KETAMINE_PAGE_DATA = {
+      game: {
+        slug: game.slug,
+        name: game.name,
+        icon: game.icon,
+        iconWide: !!game.iconWide,
+        colors: game.colors,
+        modes: game.modes
+      },
+      result: {
+        sections,
+        total: result.total,
+        build: result.build,
+        engine: result.engine,
+        updatedAt: result.updatedAt
+      },
+      build,
+      engine,
+      updatedAt,
+      total,
+      mode: activeMode || null
+    };
+
     const keySource = activeMode ? { ...game, ...activeMode } : game;
     const keyFields = selectKeyOffsets(sections, keySource).map((field) => {
       if (!field.section || !field.section.startsWith("Classes.")) return field;

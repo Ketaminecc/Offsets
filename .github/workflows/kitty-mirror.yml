@@ -1,0 +1,110 @@
+name: Mirror KittyHook offsets
+
+on:
+  schedule:
+    # KittyHook dumps only change when a game patches, so a twice-hourly check
+    # keeps the static mirror fresh without hammering the upstream.
+    - cron: "17,47 * * * *"
+  push:
+    paths:
+      - ".github/workflows/kitty-mirror.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kitty-mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Fetch and build mirror
+        shell: bash
+        run: |
+          set -uo pipefail
+          base="https://offsets.kittyhook.vip"
+          agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+          tmp="$(mktemp -d)"
+          catalog_status="$(curl -sS -L --retry 3 --retry-delay 4 --max-time 45 \
+            --compressed -A "$agent" \
+            -H "Accept: application/json, text/plain, */*" \
+            -H "Accept-Language: en-US,en;q=0.9" \
+            -o "$tmp/catalog.json" -w '%{http_code}' "$base/api/games" || true)"
+          echo "catalog HTTP ${catalog_status:-no-response}, $(wc -c < "$tmp/catalog.json" 2>/dev/null || echo 0) bytes"
+
+          if [ "$catalog_status" != "200" ] || ! jq -e '.games | type == "array" and length > 0' \
+            "$tmp/catalog.json" >/dev/null 2>&1; then
+            # A Cloudflare challenge is expected during upstream incidents.
+            # Never fail the job: the committed mirror keeps the site working.
+            echo "::notice::KittyHook catalog is unavailable; keeping the existing mirror."
+            exit 0
+          fi
+
+          mkdir -p data/kitty
+          changed=0
+
+          if ! cmp -s "$tmp/catalog.json" data/kitty/kitty-catalog.json; then
+            cp "$tmp/catalog.json" data/kitty/kitty-catalog.json
+            changed=1
+            echo "updated catalog"
+          fi
+
+          # Roblox and Rob Run have dedicated mirrors; r6 is an empty upstream
+          # placeholder. Mirror everything else the catalog advertises.
+          slugs="$(jq -r '.games[] | select(.slug != "roblox" and .slug != "robrun" and .slug != "r6") | .slug' "$tmp/catalog.json")"
+          for slug in $slugs; do
+            status="$(curl -sS -L --retry 3 --retry-delay 4 --max-time 180 \
+              --compressed -A "$agent" \
+              -H "Accept: application/json, text/plain, */*" \
+              -H "Accept-Language: en-US,en;q=0.9" \
+              -o "$tmp/$slug.json" -w '%{http_code}' "$base/games/$slug/offsets.json" || true)"
+
+            if [ "$status" != "200" ] || ! jq -e . "$tmp/$slug.json" >/dev/null 2>&1; then
+              echo "skip $slug (HTTP ${status:-no-response})"
+              continue
+            fi
+
+            if ! cmp -s "$tmp/$slug.json" "data/kitty/kitty-$slug.json"; then
+              cp "$tmp/$slug.json" "data/kitty/kitty-$slug.json"
+              changed=1
+              echo "updated $slug"
+            else
+              echo "$slug unchanged"
+            fi
+          done
+
+      - name: Publish mirror
+        id: publish
+        shell: bash
+        run: |-
+          set -euo pipefail
+          if git diff --quiet -- data/kitty; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kitty
+          git commit -m "Update KittyHook offset mirror"
+
+          if ! git push; then
+            git pull --rebase origin main
+            git push
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Pages deployment
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
