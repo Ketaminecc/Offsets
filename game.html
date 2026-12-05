@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/Minecraftia.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20">
+  <link rel="stylesheet" href="assets/css/styles.css?v=24">
   <noscript><style>[data-game-root] { display: none; }</style></noscript>
   <script src="assets/js/config.js?v=23" defer></script>
   <script src="assets/js/api.js?v=23" defer></script>
@@ -43,6 +43,9 @@
     </header>
 
     <main class="game-main" id="main">
+      <div class="game-mascot-peek" aria-hidden="true">
+        <img src="assets/mascots/mascot-hands.webp" alt="" width="456" height="484" decoding="async" fetchpriority="high">
+      </div>
       <div data-game-root aria-live="polite">
         <div class="state">
           <p class="state-kicker">Ketamine.cc</p>
@@ -60,7 +63,14 @@
           </div>
         </div>
       </noscript>
+      <div class="game-mascot-footer" aria-hidden="true">
+        <img src="assets/mascots/mascot-hug.webp" alt="" width="411" height="560" loading="lazy" decoding="async">
+      </div>
     </main>
+  </div>
+
+  <div class="mascot-corner" aria-hidden="true">
+    <img src="assets/mascots/mascot-stand.webp" alt="" width="245" height="760" loading="lazy" decoding="async">
   </div>
 </body>
 </html>
