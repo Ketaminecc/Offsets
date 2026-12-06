@@ -342,15 +342,20 @@ connection is HTTPS.
 GitHub Pages serves the API through its CDN:
 
 - `Cache-Control: max-age=600` (10 minutes)
-- `ETag` and `Last-Modified` are present
+- `ETag` and `Last-Modified` are present. In testing, `If-Modified-Since`
+  returned `304 Not Modified`, while the CDN ignored `If-None-Match` and
+  returned `200`, so do not require a 304.
 - `Access-Control-Allow-Origin: *`
 
 Recommended client behavior:
 
 - Poll **`latest.json`**, not `offsets.json`. It is under 1 KB.
 - Poll no faster than every **10 minutes**. 15 minutes is plenty for patches.
-- Send `If-None-Match: <etag>` on polls. A `304 Not Modified` has no body and
-  does not count against your bandwidth.
+- If you want conditional requests from a native HTTP client, send
+  `If-Modified-Since` with the previous `Last-Modified` value. A 304 has no
+  body. If the CDN answers 200 anyway, compare `sha256` as usual. Browser
+  clients should skip conditional headers and do a plain GET, because the CDN's
+  304 responses omit `Access-Control-Allow-Origin`.
 - Download `offsets.json` only when `sha256` changed.
 - The API is rebuilt on a schedule (currently every 30 minutes). Upstream
   mirrors update at different intervals, so a fresh game patch can take a

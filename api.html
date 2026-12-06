@@ -261,13 +261,14 @@ std::optional&lt;std::string&gt; find_offset(const nlohmann::json&amp; dump,
         <ul>
           <li>Poll <code>latest.json</code>, not the full dump. It is under 1 KB.</li>
           <li>Wait at least 10 minutes between polls; 15 is plenty. The API itself is rebuilt about every 30 minutes.</li>
-          <li>Send <code>If-None-Match: &lt;etag&gt;</code>. A <code>304 Not Modified</code> has no body.</li>
+          <li>From a native client, send <code>If-Modified-Since</code> with the previous <code>Last-Modified</code> value. A <code>304 Not Modified</code> has no body; if the CDN answers 200 anyway, compare <code>sha256</code>.</li>
+          <li>Browser clients should use a plain GET: the CDN's 304 responses omit the CORS header.</li>
           <li>Download <code>offsets.json</code> only when <code>sha256</code> changed.</li>
           <li>Use exponential backoff on 5xx or network errors.</li>
           <li>Send a descriptive <code>User-Agent</code>. No API key is required.</li>
         </ul>
-        <div class="api-code api-code--tight"><pre><code># ETAG comes from the previous response headers
-curl -sS -H "If-None-Match: $ETAG" \
+        <div class="api-code api-code--tight"><pre><code># LAST_MODIFIED comes from the previous response headers
+curl -sS -H "If-Modified-Since: $LAST_MODIFIED" \
   "$BASE/games/cs2/latest.json"</code></pre></div>
       </section>
 

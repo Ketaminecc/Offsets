@@ -143,8 +143,8 @@ https://www.ketaminecc.website/Offsets/api/v1
 - [`API.md`](API.md) is the full developer reference: endpoints, payload schema,
   path lookup, value semantics, auto-update recipe, caching, and versioning.
 - [`api.html`](api.html) is the public docs page linked from the site footer.
-- No API key or cookies. CORS is `*`, responses carry `ETag` and
-  `Cache-Control: max-age=600`.
+- No API key or cookies. CORS is `*`, responses carry `ETag`, `Last-Modified`,
+  and `Cache-Control: max-age=600`.
 - `index.json` lists all published games. `games/<slug>/latest.json` is a
   sub-1 KB probe with the SHA-256 of the matching dump, so clients poll it and
   download `games/<slug>/offsets.json` only when the checksum changes.
