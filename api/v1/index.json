@@ -2,7 +2,7 @@
   "api": "ketamine-offsets",
   "schemaVersion": 1,
   "docs": "https://www.ketaminecc.website/Offsets/api.html",
-  "asOf": "2026-12-04T18:24:51Z",
+  "asOf": "2026-12-06T06:05:19Z",
   "gameCount": 15,
   "games": [
     {
@@ -71,15 +71,15 @@
     },
     {
       "slug": "fortnite",
-      "name": "Fortnite Chapter 6",
-      "build": "43.10-CL (Chapter 6 Nov 28)",
-      "updatedAt": "2026-11-28T22:19:00.000000+00:00",
-      "engine": "Unreal Engine 5.5+",
-      "offsetCount": 2931,
-      "numericCount": 2931,
-      "sectionCount": 39,
-      "sha256": "6c7f320d625738aad0f17037369a1576c646fc60b9bf26adb9322acf65ed49c7",
-      "size": 125897,
+      "name": "Fortnite",
+      "build": "44.00-CL-61084164",
+      "updatedAt": "2026-12-06T06:05:19Z",
+      "engine": "Unreal Engine 5",
+      "offsetCount": 73,
+      "numericCount": 73,
+      "sectionCount": 6,
+      "sha256": "db53d01f603f1231e58d91d2e172db0ab86cdcb1b80a4e0e24dbd418eb8eb979",
+      "size": 3550,
       "urls": {
         "offsets": "games/fortnite/offsets.json",
         "latest": "games/fortnite/latest.json"

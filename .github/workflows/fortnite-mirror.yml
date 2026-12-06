@@ -1,0 +1,85 @@
+name: Mirror Fortnite offsets
+
+on:
+  schedule:
+    # The dump is refreshed on a short cadence; ten-minute checks keep the
+    # compact mirror close to the live field offsets without polling constantly.
+    - cron: "2,12,22,32,42,52 * * * *"
+  push:
+    paths:
+      - ".github/workflows/fortnite-mirror.yml"
+      - ".github/scripts/build_fortnite_mirror.js"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: fortnite-mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Fetch and build mirror
+        shell: bash
+        run: |
+          set -uo pipefail
+          base="https://raw.githubusercontent.com/itsunderscores/Fortnite-Offsets/main"
+          agent="Ketaminecc-Offsets-Mirror/1.0 (+https://github.com/Ketaminecc/Offsets)"
+          tmp="$(mktemp -d)"
+
+          status="$(curl -sS -L --retry 4 --retry-delay 5 --retry-all-errors --max-time 60 \
+            -A "$agent" -H "Accept: application/json" \
+            -o "$tmp/offsets.json" -w '%{http_code}' "$base/offsets.json" || true)"
+          echo "offsets HTTP ${status:-no-response}, $(wc -c < "$tmp/offsets.json" 2>/dev/null || echo 0) bytes"
+
+          if [ "$status" != "200" ] || ! jq -e 'type == "object"' "$tmp/offsets.json" >/dev/null 2>&1; then
+            echo "::warning::Fortnite dump is unavailable; keeping the existing mirror."
+            exit 0
+          fi
+
+          if ! curl -sS -L --retry 3 --retry-delay 3 --max-time 60 -A "$agent" \
+            -o "$tmp/README.md" "$base/README.md"; then
+            echo "::warning::Fortnite metadata is unavailable; using the existing build label."
+            : > "$tmp/README.md"
+          fi
+
+          node .github/scripts/build_fortnite_mirror.js \
+            "$tmp/offsets.json" "$tmp/README.md" data/fortnite.json data/fortnite-meta.json
+
+      - name: Publish mirror
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/fortnite.json data/fortnite-meta.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fortnite.json data/fortnite-meta.json
+          git commit -m "Update Fortnite offset mirror"
+
+          if ! git push; then
+            git pull --rebase origin main
+            git push
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Pages and API refresh
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run pages.yml --ref main
+          gh workflow run offsets-api.yml --ref main

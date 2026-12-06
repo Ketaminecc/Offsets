@@ -1,8 +1,8 @@
 /*
  * Ketamine.cc
- * Static game catalog. Names, icons, and brand colors live here; live builds
- * and offsets come from KittyHook and Dumpspace at runtime. Any game either
- * API adds later is appended automatically with a lettermark icon.
+ * Static game catalog. Names, icons, and brand colors live here; mirror
+ * metadata supplies the live build and offsets at runtime. Any game the
+ * catalog adds later is appended automatically with a lettermark icon.
  */
 
 window.KETAMINE_CONFIG = {
@@ -38,7 +38,18 @@ window.KETAMINE_CONFIG = {
       slug: "fortnite",
       name: "Fortnite",
       icon: "assets/icons/fortnite.svg",
-      colors: ["#4f8dff", "#9b5cff"]
+      colors: ["#4f8dff", "#9b5cff"],
+      source: "fortnite",
+      mirror: "data/fortnite.json",
+      mirrorMeta: "data/fortnite-meta.json",
+      keyOffsets: [
+        "Core.gEngine",
+        "Core.GameViewport",
+        "Player.LocalPlayers",
+        "Player.LocalPawn",
+        "Weapon.CurrentWeapon",
+        "Aim.TargetedFortPawn"
+      ]
     },
     {
       slug: "deadlock",

@@ -130,6 +130,10 @@ function loadKittyGames() {
     const slug = String(entry.slug || "").toLowerCase();
     if (!slug) continue;
 
+    // Fortnite has a dedicated compact mirror with a newer build; use it when
+    // present and keep the older catalog dump only as a fallback.
+    if (slug === "fortnite" && exists("data/fortnite.json")) continue;
+
     const dumpPath = `data/kitty/kitty-${slug}.json`;
     if (!exists(dumpPath)) continue;
 
@@ -197,6 +201,13 @@ function loadExtraGames() {
       engine: "Enfusion",
       dataPath: "data/dayz.json",
       metaPath: "data/dayz-meta.json"
+    }),
+    loadMirrorGame({
+      slug: "fortnite",
+      name: "Fortnite",
+      engine: "Unreal Engine 5",
+      dataPath: "data/fortnite.json",
+      metaPath: "data/fortnite-meta.json"
     })
   ];
 

@@ -1,6 +1,6 @@
 /*
  * Ketamine.cc
- * KittyHook and Dumpspace API client and offset normalizer.
+ * Offset API client and normalizer.
  *
  * The dumps are nested differently from game to game, so every response is
  * flattened into a list of code-like leaves and then grouped into readable
@@ -40,6 +40,8 @@
   const ROBRUN_MIRROR_META = "data/robrun-meta.json";
   const DAYZ_MIRROR = "data/dayz.json";
   const DAYZ_MIRROR_META = "data/dayz-meta.json";
+  const FORTNITE_MIRROR = "data/fortnite.json";
+  const FORTNITE_MIRROR_META = "data/fortnite-meta.json";
   // KittyHook now challenges datacenter traffic (and sometimes browsers) with
   // a Cloudflare managed challenge. A scheduled workflow mirrors the catalog
   // and each compact dump into the site, so pages keep working through it.
@@ -610,8 +612,13 @@
     const payload = await fetchJSON(siteUrl(path));
     const build = String((payload && payload.build) || "").trim();
     const updatedAt = String((payload && payload.updatedAt) || "").trim();
+    const count = Number(payload && payload.count);
     if (!build && !updatedAt) return null;
-    return { build, updatedAt };
+    return {
+      build,
+      updatedAt,
+      count: Number.isFinite(count) && count > 0 ? count : 0
+    };
   }
 
   async function loadRobloxMirrorMeta() {
@@ -626,20 +633,29 @@
   }
 
   async function loadCatalog() {
-    const [kittyResult, dumpspaceResult, robloxResult, dayzResult] = await Promise.allSettled([
-      loadKittyCatalog(),
-      loadDumpspaceCatalog(),
-      loadRobloxMirrorMeta(),
-      loadMirrorMeta(DAYZ_MIRROR_META)
-    ]);
+    const [kittyResult, dumpspaceResult, robloxResult, dayzResult, fortniteResult] =
+      await Promise.allSettled([
+        loadKittyCatalog(),
+        loadDumpspaceCatalog(),
+        loadRobloxMirrorMeta(),
+        loadMirrorMeta(DAYZ_MIRROR_META),
+        loadMirrorMeta(FORTNITE_MIRROR_META)
+      ]);
 
     if (
       kittyResult.status === "rejected" &&
       dumpspaceResult.status === "rejected" &&
       robloxResult.status === "rejected" &&
-      dayzResult.status === "rejected"
+      dayzResult.status === "rejected" &&
+      fortniteResult.status === "rejected"
     ) {
-      throw kittyResult.reason || dumpspaceResult.reason || robloxResult.reason || dayzResult.reason;
+      throw (
+        kittyResult.reason ||
+        dumpspaceResult.reason ||
+        robloxResult.reason ||
+        dayzResult.reason ||
+        fortniteResult.reason
+      );
     }
 
     const base = kittyResult.status === "fulfilled" ? kittyResult.value : [];
@@ -709,6 +725,34 @@
         entry.updatedAt = dayzMeta.updatedAt || entry.updatedAt || "";
         entry.source = "dayz";
         entry.endpoint = DAYZ_MIRROR;
+      }
+    }
+
+    const fortniteMeta = fortniteResult.status === "fulfilled" ? fortniteResult.value : null;
+    if (fortniteMeta) {
+      const definition = (Array.isArray(config.games) ? config.games : []).find(
+        (game) => game.slug === "fortnite"
+      );
+
+      let entry = merged.find((game) => game.slug === "fortnite");
+      if (!entry && definition) {
+        entry = {
+          slug: "fortnite",
+          name: definition.name,
+          icon: definition.icon,
+          iconWide: definition.iconWide,
+          colors: definition.colors
+        };
+        merged.push(entry);
+      }
+
+      if (entry) {
+        entry.name = "Fortnite";
+        entry.build = fortniteMeta.build || entry.build || "";
+        entry.updatedAt = fortniteMeta.updatedAt || entry.updatedAt || "";
+        entry.offsetCount = fortniteMeta.count || entry.offsetCount;
+        entry.source = "fortnite";
+        entry.endpoint = FORTNITE_MIRROR;
       }
     }
 
@@ -883,6 +927,17 @@
     });
   }
 
+  async function loadFortniteOffsets(meta) {
+    return loadMirrorOffsets(meta, {
+      mirror: FORTNITE_MIRROR,
+      mirrorMeta: FORTNITE_MIRROR_META,
+      name: "Fortnite",
+      engine: "Unreal Engine 5",
+      hasData: (raw) => isObject(raw.Core) && isObject(raw.Player),
+      error: "The Fortnite mirror did not contain any offsets."
+    });
+  }
+
   async function loadKittyOffsets(slug, endpoint, meta) {
     const key = String(slug || "").trim().toLowerCase();
     const mirrorPath = meta && meta.kittyMirror ? meta.kittyMirror : `${KITTY_DUMP_MIRROR}${key}.json`;
@@ -907,6 +962,7 @@
     if (meta && meta.source === "valkz") return loadValkzOffsets(meta);
     if (meta && meta.source === "robrun") return loadRobrunOffsets(meta);
     if (meta && meta.source === "dayz") return loadDayzOffsets(meta);
+    if (meta && meta.source === "fortnite") return loadFortniteOffsets(meta);
     return loadKittyOffsets(slug, endpoint, meta);
   }
 

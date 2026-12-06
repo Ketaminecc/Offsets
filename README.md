@@ -11,7 +11,7 @@ store links back to `/Offsets/`.
 
 ## Live data
 
-The site uses six offset sources:
+The site uses seven offset sources:
 
 - **KittyHook** - `https://offsets.kittyhook.vip/api/games` for the catalog and
   `https://offsets.kittyhook.vip/games/<slug>/offsets.json` for offsets.
@@ -75,10 +75,17 @@ The site uses six offset sources:
   does not use Cr0mb's dumper because that dump is pre-1.30 and most of its
   values are fallbacks.
 
+- **Fortnite field offsets** - a compact six-section dump (`Core`, `Player`,
+  `Weapon`, `Aim`, `Loot`, `Pickup`) mirrored into `data/fortnite.json` and
+  `data/fortnite-meta.json` every ten minutes. The mirror fingerprints the
+  build and offsets, so timestamp-only upstream checks do not create commits,
+  and it is preferred over the older catalog Fortnite dump when present.
+
 The bundled offset data is the KittyHook catalog mirror, the two Roblox
-mirrors, the Rob Run mirror, and the DayZ mirror. The homepage reads the
-catalogs and mirror metadata to show a `LATEST` marker (an update within 14
-days) or the last update date, and each game page fetches its own dump.
+mirrors, the Rob Run mirror, the DayZ mirror, and the Fortnite mirror. The
+homepage reads the catalogs and mirror metadata to show a `LATEST` marker (an
+update within 14 days) or the last update date, and each game page fetches its
+own dump.
 Dumpspace gzip files are decompressed in the browser with `DecompressionStream`.
 
 The normalizer flattens every dump into readable sections. Nested schemas are
@@ -264,7 +271,9 @@ Custom domain** and point the DNS records at GitHub Pages.
 │   ├── robrun.json             Compact Rob Run field-offset mirror
 │   ├── robrun-meta.json        Build, publish time, and count for Rob Run
 │   ├── dayz.json               Structured DayZ symbol/struct/event mirror
-│   └── dayz-meta.json          Build, publish time, and count for DayZ
+│   ├── dayz-meta.json          Build, publish time, and count for DayZ
+│   ├── fortnite.json           Compact Fortnite field-offset mirror
+│   └── fortnite-meta.json      Build, publish time, and count for Fortnite
 ├── assets/
 │   ├── css/styles.css          Full stylesheet and Minecraftia face
 │   ├── css/api.css             Offsets API docs page styles
@@ -290,6 +299,7 @@ Custom domain** and point the DNS records at GitHub Pages.
 │       ├── robrun-mirror.yml   Compact Rob Run mirror, checked every thirty minutes
 │       ├── kitty-mirror.yml    KittyHook catalog + dump mirror, checked twice an hour
 │       ├── dayz-mirror.yml     DayZ cache mirror, checked every six hours
+│       ├── fortnite-mirror.yml Compact Fortnite mirror, checked every ten minutes
 │       └── offsets-api.yml     Offsets API rebuild, twice an hour
 └── site.webmanifest
 ```
