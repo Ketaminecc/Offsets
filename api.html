@@ -186,7 +186,7 @@ view_matrix = flat["client.dll.dwViewMatrix"]</code></pre></div>
           <li>Load your cached offsets and the matching <code>latest.json</code> at startup.</li>
           <li>Every 10–15 minutes, fetch <code>latest.json</code> (or send a conditional request).</li>
           <li>If <code>sha256</code> matches your cache, do nothing.</li>
-          <li>Otherwise download <code>offsets.json</code>, hash the raw bytes, and compare with <code>latest.sha256</code>.</li>
+          <li>Otherwise download <code>offsets.json</code>, hash the decoded response body (the exact JSON bytes after any HTTP content decoding), and compare with <code>latest.sha256</code>. The checksum does not cover gzip wire bytes.</li>
           <li>On a match, parse, rebuild your lookup table, and swap it in atomically.</li>
           <li>On any failure, keep the last known-good data and retry with backoff.</li>
         </ol>

@@ -257,7 +257,8 @@ The intended runtime loop:
 1. On startup, load your cached `offsets.json` and `latest.json`.
 2. Every 10–15 minutes (and after a game patch), `GET latest.json`.
 3. If `sha256` matches your cached checksum, do nothing.
-4. Otherwise download `offsets.json`, hash the **raw bytes**, and compare with
+4. Otherwise download `offsets.json`, hash the **decoded response body** (the
+   exact JSON bytes, after any HTTP content decoding), and compare with
    `latest.sha256`.
 5. If the hash matches, parse it, rebuild your lookup table, and swap it in
    atomically. Persist the new file and checksum.
@@ -332,9 +333,10 @@ std::optional<std::string> find_offset(const nlohmann::json& dump,
 // if (vm) auto address = std::stoull(*vm, nullptr, 16);
 ```
 
-Verify the SHA-256 of `offsetsBody` before parsing. Windows CNG (`bcrypt.h`) or
-any small SHA-256 implementation works; do not skip this step just because the
-connection is HTTPS.
+Verify the SHA-256 of `offsetsBody` before parsing. The checksum covers the
+decoded UTF-8 JSON document, not the gzip wire bytes. Windows CNG (`bcrypt.h`)
+or any small SHA-256 implementation works; do not skip this step just because
+the connection is HTTPS.
 
 ---
 
