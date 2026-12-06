@@ -6,12 +6,11 @@
   "build": "22-10 Dump",
   "updatedAt": "2026-11-18T09:32:47.083Z",
   "engine": "",
-  "source": "kittyhook",
   "offsetCount": 3908,
   "numericCount": 3908,
   "sectionCount": 47,
-  "sha256": "743252556116026a9ccb9f37ea8a2a55cd501c3f575a9ade186572de85531912",
-  "size": 174873,
+  "sha256": "c3ed28cc8107cda2f726238d3830feab5733fa000294052709292db084eeeee2",
+  "size": 174848,
   "urls": {
     "offsets": "games/retrac/offsets.json"
   }

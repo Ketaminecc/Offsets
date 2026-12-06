@@ -6,12 +6,11 @@
   "build": "1.29.163709",
   "updatedAt": "2026-10-04T18:57:03Z",
   "engine": "Enfusion",
-  "source": "dayz-data",
-  "offsetCount": 203,
+  "offsetCount": 202,
   "numericCount": 198,
   "sectionCount": 4,
-  "sha256": "2a6e4e71b11c65cc2ed53a6e6dc999a565a750d1873e473e9a678cf664e25144",
-  "size": 9494,
+  "sha256": "6a4413bbb088591f7a229a2e2e423b6396c18086de270f968672949ad984c5b2",
+  "size": 9425,
   "urls": {
     "offsets": "games/dayz/offsets.json"
   }

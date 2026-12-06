@@ -53,6 +53,7 @@
           <span>JSON</span>
           <span>No API key</span>
           <span>15 games</span>
+          <span>Ketamine dumps</span>
           <span>SHA-256 verified</span>
         </div>
         <div class="api-base">
@@ -138,7 +139,6 @@ sha256sum cs2.json</code></pre></div>
   "build": "Build 14201 (Nov 26)",
   "updatedAt": "2026-11-26T11:00:42.377323+00:00",
   "engine": "",
-  "source": "kittyhook",
   "offsetCount": 33,
   "numericCount": 33,
   "sectionCount": 5,
@@ -275,30 +275,31 @@ curl -sS -H "If-Modified-Since: $LAST_MODIFIED" \
       <section class="api-section" id="coverage">
         <h2>Coverage</h2>
         <p>
-          The API currently publishes 15 titles. Upstream mirrors update on different schedules, so use
-          <code>updatedAt</code> to show data age rather than assuming a patch is live instantly. New
-          mirrored KittyHook games appear automatically once their dump is in the catalog.
+          The API currently publishes 15 titles. Dumps update on different schedules, so use
+          <code>updatedAt</code> to show data age rather than assuming a patch is live instantly. Every
+          file is generated and served by Ketamine.cc; new games appear automatically once a dump is
+          published.
         </p>
         <table class="api-table">
           <thead>
-            <tr><th>Slug</th><th>Game</th><th>Source</th></tr>
+            <tr><th>Slug</th><th>Game</th></tr>
           </thead>
           <tbody>
-            <tr><td><a href="api/v1/games/rust/latest.json"><code>rust</code></a></td><td>Rust</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/cs2/latest.json"><code>cs2</code></a></td><td>Counter-Strike 2</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/valorant/latest.json"><code>valorant</code></a></td><td>Valorant</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/apex/latest.json"><code>apex</code></a></td><td>Apex Legends</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/fortnite/latest.json"><code>fortnite</code></a></td><td>Fortnite</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/deadlock/latest.json"><code>deadlock</code></a></td><td>Deadlock</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/fivem/latest.json"><code>fivem</code></a></td><td>FiveM (GTA V)</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/roblox/latest.json"><code>roblox</code></a></td><td>Roblox (external)</td><td>imtheo</td></tr>
-            <tr><td><a href="api/v1/games/roblox-internal/latest.json"><code>roblox-internal</code></a></td><td>Roblox (internal)</td><td>JustValkz</td></tr>
-            <tr><td><a href="api/v1/games/overwatch2/latest.json"><code>overwatch2</code></a></td><td>Overwatch 2</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/bloodstrike/latest.json"><code>bloodstrike</code></a></td><td>Blood Strike</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/robrun/latest.json"><code>robrun</code></a></td><td>Rob Run</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/dayz/latest.json"><code>dayz</code></a></td><td>DayZ</td><td>dayz-data</td></tr>
-            <tr><td><a href="api/v1/games/retrac/latest.json"><code>retrac</code></a></td><td>Retrac</td><td>KittyHook</td></tr>
-            <tr><td><a href="api/v1/games/wardogs/latest.json"><code>wardogs</code></a></td><td>Wardogs</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/rust/latest.json"><code>rust</code></a></td><td>Rust</td></tr>
+            <tr><td><a href="api/v1/games/cs2/latest.json"><code>cs2</code></a></td><td>Counter-Strike 2</td></tr>
+            <tr><td><a href="api/v1/games/valorant/latest.json"><code>valorant</code></a></td><td>Valorant</td></tr>
+            <tr><td><a href="api/v1/games/apex/latest.json"><code>apex</code></a></td><td>Apex Legends</td></tr>
+            <tr><td><a href="api/v1/games/fortnite/latest.json"><code>fortnite</code></a></td><td>Fortnite</td></tr>
+            <tr><td><a href="api/v1/games/deadlock/latest.json"><code>deadlock</code></a></td><td>Deadlock</td></tr>
+            <tr><td><a href="api/v1/games/fivem/latest.json"><code>fivem</code></a></td><td>FiveM (GTA V)</td></tr>
+            <tr><td><a href="api/v1/games/roblox/latest.json"><code>roblox</code></a></td><td>Roblox (external)</td></tr>
+            <tr><td><a href="api/v1/games/roblox-internal/latest.json"><code>roblox-internal</code></a></td><td>Roblox (internal)</td></tr>
+            <tr><td><a href="api/v1/games/overwatch2/latest.json"><code>overwatch2</code></a></td><td>Overwatch 2</td></tr>
+            <tr><td><a href="api/v1/games/bloodstrike/latest.json"><code>bloodstrike</code></a></td><td>Blood Strike</td></tr>
+            <tr><td><a href="api/v1/games/robrun/latest.json"><code>robrun</code></a></td><td>Rob Run</td></tr>
+            <tr><td><a href="api/v1/games/dayz/latest.json"><code>dayz</code></a></td><td>DayZ</td></tr>
+            <tr><td><a href="api/v1/games/retrac/latest.json"><code>retrac</code></a></td><td>Retrac</td></tr>
+            <tr><td><a href="api/v1/games/wardogs/latest.json"><code>wardogs</code></a></td><td>Wardogs</td></tr>
           </tbody>
         </table>
       </section>
@@ -314,7 +315,7 @@ curl -sS -H "If-Modified-Since: $LAST_MODIFIED" \
         </ul>
         <p>
           The full Markdown reference is in
-          <a href="https://github.com/Ketaminecc/Offsets/blob/main/API.md">API.md</a>.
+          <a href="API.md">API.md</a>.
           The live catalog is always at
           <a href="api/v1/index.json"><code>api/v1/index.json</code></a>.
         </p>

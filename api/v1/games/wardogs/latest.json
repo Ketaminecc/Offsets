@@ -6,12 +6,11 @@
   "build": "UE 5.7.4.0 (Nov 26 Patch)",
   "updatedAt": "2026-11-26T10:11:58.985985+00:00",
   "engine": "Unreal Engine 5.7.4.0",
-  "source": "kittyhook",
   "offsetCount": 79,
   "numericCount": 79,
   "sectionCount": 15,
-  "sha256": "915cf06ebff8048d061cb06d1530acdd219f8babf728f386495e1549cf9204ec",
-  "size": 5125,
+  "sha256": "4da5c8ec25d5142fca4b5bf6d4d11de22b00cda546fb77cfeac09cf566e756d5",
+  "size": 5100,
   "urls": {
     "offsets": "games/wardogs/offsets.json"
   }

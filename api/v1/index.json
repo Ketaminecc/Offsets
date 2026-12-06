@@ -11,12 +11,11 @@
       "build": "27149536",
       "updatedAt": "2026-11-25T11:33:53.802364+00:00",
       "engine": "",
-      "source": "kittyhook",
       "offsetCount": 490,
       "numericCount": 490,
       "sectionCount": 80,
-      "sha256": "fec9ceef4a814eb6b9e2d3317d087b723a59a80378bead3c0c6ca5c6a65ea7e8",
-      "size": 27743,
+      "sha256": "0b281869c1ed652d9ad64cf5ca479ba57d53b56140eb621a7f33f5ccd27a38cf",
+      "size": 27718,
       "urls": {
         "offsets": "games/rust/offsets.json",
         "latest": "games/rust/latest.json"
@@ -28,12 +27,11 @@
       "build": "Build 14201 (Nov 26)",
       "updatedAt": "2026-11-26T11:00:42.377323+00:00",
       "engine": "",
-      "source": "kittyhook",
       "offsetCount": 33,
       "numericCount": 33,
       "sectionCount": 5,
-      "sha256": "f6fc9a1190f330e4b67cd7b3711e3332f4bd1e3090af13a01e37135d29f9230f",
-      "size": 2427,
+      "sha256": "1d4c921e23a93822e6357ef901464e4ae7623af98f7a34fd893218701150fe0d",
+      "size": 2402,
       "urls": {
         "offsets": "games/cs2/offsets.json",
         "latest": "games/cs2/latest.json"
@@ -45,12 +43,11 @@
       "build": "01-12 Dump",
       "updatedAt": "2026-12-02T22:47:54.821646+00:00",
       "engine": "Unreal Engine 4",
-      "source": "kittyhook",
       "offsetCount": 418,
       "numericCount": 418,
       "sectionCount": 1,
-      "sha256": "ab65c48d90e8a925a4f0049face9abb731aca3fc025074e5459eb0f4cc84b0e7",
-      "size": 19834,
+      "sha256": "af9146d047d69ac2e2e6b88ce7557f008168f32f5503ff529742cd12219f3a0f",
+      "size": 19809,
       "urls": {
         "offsets": "games/valorant/offsets.json",
         "latest": "games/valorant/latest.json"
@@ -62,12 +59,11 @@
       "build": "Season 23 (Nov 26)",
       "updatedAt": "2026-11-26T10:05:57.788988+00:00",
       "engine": "",
-      "source": "kittyhook",
       "offsetCount": 8499,
       "numericCount": 8499,
       "sectionCount": 197,
-      "sha256": "99a0324a9c8c51fdad9a35f87279bb97090c06d418b31216f8a67bae7cf53bc5",
-      "size": 413181,
+      "sha256": "fe35c42748d68378305def7fe96c6a3a31f09c475a8b5a8de7f329432e1ebe90",
+      "size": 413156,
       "urls": {
         "offsets": "games/apex/offsets.json",
         "latest": "games/apex/latest.json"
@@ -79,12 +75,11 @@
       "build": "43.10-CL (Chapter 6 Nov 28)",
       "updatedAt": "2026-11-28T22:19:00.000000+00:00",
       "engine": "Unreal Engine 5.5+",
-      "source": "kittyhook",
       "offsetCount": 2931,
       "numericCount": 2931,
       "sectionCount": 39,
-      "sha256": "f0f9d04609a244094007f16c255c95d95d1b51217480d1d5535bb995d736b132",
-      "size": 125922,
+      "sha256": "6c7f320d625738aad0f17037369a1576c646fc60b9bf26adb9322acf65ed49c7",
+      "size": 125897,
       "urls": {
         "offsets": "games/fortnite/offsets.json",
         "latest": "games/fortnite/latest.json"
@@ -96,12 +91,11 @@
       "build": "",
       "updatedAt": "",
       "engine": "",
-      "source": "kittyhook",
       "offsetCount": 36485,
       "numericCount": 36485,
       "sectionCount": 23,
-      "sha256": "3cccc673479effa9a022360e9045868d08bcae725ec872dd49836533b5a12a6f",
-      "size": 2409761,
+      "sha256": "adb11f6724b0a67ee63bb810be4d803c8e0eeb3fe05f4133d9f81ff77fe7fd9a",
+      "size": 2409736,
       "urls": {
         "offsets": "games/deadlock/offsets.json",
         "latest": "games/deadlock/latest.json"
@@ -113,12 +107,11 @@
       "build": "b3258",
       "updatedAt": "2026-11-17T23:28:50.000Z",
       "engine": "",
-      "source": "kittyhook",
       "offsetCount": 55,
       "numericCount": 0,
       "sectionCount": 1,
-      "sha256": "fdb57b44fedbffe1209c70e7faa790d7720c0ce72ce254857a30d7b0fbe036f4",
-      "size": 2452,
+      "sha256": "15f94662a55471f8b2183fe1308e2f150aa4861875f98e80c7a57bda5d47dc7c",
+      "size": 2427,
       "urls": {
         "offsets": "games/fivem/offsets.json",
         "latest": "games/fivem/latest.json"
@@ -130,12 +123,11 @@
       "build": "version-a6be0dc9d0dd480e",
       "updatedAt": "2026-12-01T18:01:00Z",
       "engine": "Roblox",
-      "source": "imtheo",
       "offsetCount": 394,
       "numericCount": 394,
       "sectionCount": 73,
-      "sha256": "95275a26e4a9ad077c0aa8b5dbd954339742f86055b6324511f91e750d9149e4",
-      "size": 22044,
+      "sha256": "d42d5de4d9da903c72f787d5b33c7b8a292de109135fa16b82a20e6d631d580e",
+      "size": 22022,
       "urls": {
         "offsets": "games/roblox/offsets.json",
         "latest": "games/roblox/latest.json"
@@ -147,12 +139,11 @@
       "build": "version-a6be0dc9d0dd480e",
       "updatedAt": "2026-12-01T03:05:00Z",
       "engine": "Roblox",
-      "source": "justvalkz",
       "offsetCount": 275,
       "numericCount": 261,
       "sectionCount": 29,
-      "sha256": "9ae30565324610173933f43e0abb8b06be3321466bd9f768072fc80888153952",
-      "size": 12827,
+      "sha256": "5a4d8ea7b897f2f6f953e64747b5843c539127c02fb0ca20f1acdac7a550ee46",
+      "size": 12802,
       "urls": {
         "offsets": "games/roblox-internal/offsets.json",
         "latest": "games/roblox-internal/latest.json"
@@ -164,12 +155,11 @@
       "build": "v2.14.0.0 (Latest Patch)",
       "updatedAt": "2026-11-21T19:30:15.664Z",
       "engine": "Tank Engine / Blizzard ECS",
-      "source": "kittyhook",
       "offsetCount": 26,
       "numericCount": 26,
       "sectionCount": 6,
-      "sha256": "bab00fdc39054341f8ea76d0f5fa19881e7c19464bf8fab0aab671ad9c4ad417",
-      "size": 1989,
+      "sha256": "71e5e2eaa500cff0efdfa752b9e3b0ea85fd8ff27227dcbf8987526483a15bef",
+      "size": 1964,
       "urls": {
         "offsets": "games/overwatch2/offsets.json",
         "latest": "games/overwatch2/latest.json"
@@ -181,12 +171,11 @@
       "build": "13914896",
       "updatedAt": "2026-11-22T23:10:00.000Z",
       "engine": "",
-      "source": "kittyhook",
       "offsetCount": 20,
       "numericCount": 20,
       "sectionCount": 1,
-      "sha256": "253e373107f78fd8a6b9131abd2ba58e1ff053d67d526ab29d5dc45b8e4c0501",
-      "size": 1123,
+      "sha256": "389a614a5e533e3551eaee410b8306ca37d0eb1514d0aace58ac8d2e17e8fb07",
+      "size": 1098,
       "urls": {
         "offsets": "games/bloodstrike/offsets.json",
         "latest": "games/bloodstrike/latest.json"
@@ -198,12 +187,11 @@
       "build": "27148287",
       "updatedAt": "2026-12-04T18:24:51Z",
       "engine": "Unity IL2CPP",
-      "source": "kittyhook",
-      "offsetCount": 213,
+      "offsetCount": 212,
       "numericCount": 211,
       "sectionCount": 2,
-      "sha256": "35f0ba35f5ad182fdcec257ae5daacb08ac9139fc55045a038798518aa7645b3",
-      "size": 12942,
+      "sha256": "2561f880cceb01427b1fa6fb4e00a11530d5d3634cfecfbcfdf1269da20ccf5e",
+      "size": 12880,
       "urls": {
         "offsets": "games/robrun/offsets.json",
         "latest": "games/robrun/latest.json"
@@ -215,12 +203,11 @@
       "build": "1.29.163709",
       "updatedAt": "2026-10-04T18:57:03Z",
       "engine": "Enfusion",
-      "source": "dayz-data",
-      "offsetCount": 203,
+      "offsetCount": 202,
       "numericCount": 198,
       "sectionCount": 4,
-      "sha256": "2a6e4e71b11c65cc2ed53a6e6dc999a565a750d1873e473e9a678cf664e25144",
-      "size": 9494,
+      "sha256": "6a4413bbb088591f7a229a2e2e423b6396c18086de270f968672949ad984c5b2",
+      "size": 9425,
       "urls": {
         "offsets": "games/dayz/offsets.json",
         "latest": "games/dayz/latest.json"
@@ -232,12 +219,11 @@
       "build": "22-10 Dump",
       "updatedAt": "2026-11-18T09:32:47.083Z",
       "engine": "",
-      "source": "kittyhook",
       "offsetCount": 3908,
       "numericCount": 3908,
       "sectionCount": 47,
-      "sha256": "743252556116026a9ccb9f37ea8a2a55cd501c3f575a9ade186572de85531912",
-      "size": 174873,
+      "sha256": "c3ed28cc8107cda2f726238d3830feab5733fa000294052709292db084eeeee2",
+      "size": 174848,
       "urls": {
         "offsets": "games/retrac/offsets.json",
         "latest": "games/retrac/latest.json"
@@ -249,12 +235,11 @@
       "build": "UE 5.7.4.0 (Nov 26 Patch)",
       "updatedAt": "2026-11-26T10:11:58.985985+00:00",
       "engine": "Unreal Engine 5.7.4.0",
-      "source": "kittyhook",
       "offsetCount": 79,
       "numericCount": 79,
       "sectionCount": 15,
-      "sha256": "915cf06ebff8048d061cb06d1530acdd219f8babf728f386495e1549cf9204ec",
-      "size": 5125,
+      "sha256": "4da5c8ec25d5142fca4b5bf6d4d11de22b00cda546fb77cfeac09cf566e756d5",
+      "size": 5100,
       "urls": {
         "offsets": "games/wardogs/offsets.json",
         "latest": "games/wardogs/latest.json"

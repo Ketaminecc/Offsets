@@ -11,11 +11,12 @@ Base URL: https://www.ketaminecc.website/Offsets/api/v1
 
 - **No API key, no cookies, no auth.** HTTPS only.
 - **CORS:** `Access-Control-Allow-Origin: *`, so it also works from a browser.
+- **Published by Ketamine.cc:** every file is generated and served from our own
+  site; clients never call a third-party offset API.
 - **Format:** UTF-8 JSON. One file per game, plus a small `latest.json` for
   cheap polling.
 - **Checksums:** every game has a SHA-256 for the exact `offsets.json` bytes.
-- **Coverage:** 15 mirrored titles (KittyHook, DayZ, Roblox, Rob Run). See
-  [Coverage](#coverage).
+- **Coverage:** 15 titles. See [Coverage](#coverage).
 - **Generated from the same normalizer the site uses**, so field names and
   sections match the UI exactly.
 
@@ -92,7 +93,6 @@ slugs and to check whether any game changed since your last build.
       "build": "Build 14201 (Nov 26)",
       "updatedAt": "2026-11-26T11:00:42.377323+00:00",
       "engine": "",
-      "source": "kittyhook",
       "offsetCount": 33,
       "numericCount": 33,
       "sectionCount": 5,
@@ -114,12 +114,11 @@ slugs and to check whether any game changed since your last build.
 | `asOf` | Newest `updatedAt` among the games in this catalog. |
 | `gameCount` | Number of published games. |
 | `slug` | Stable lowercase game id used in URLs. |
-| `build` | Upstream build label. Can be `unknown` or a date-style label. |
-| `updatedAt` | Upstream dump timestamp, ISO-8601 when available. |
-| `engine` | Engine label when the upstream dump provides one, otherwise `""`. |
-| `source` | Upstream source id (`kittyhook`, `dayz-data`, `imtheo`, `justvalkz`). |
+| `build` | Dump build label. Can be `unknown` or a date-style label. |
+| `updatedAt` | Dump timestamp, ISO-8601 when available. |
+| `engine` | Engine label when the dump provides one, otherwise `""`. |
 | `offsetCount` | Number of fields in `offsets.json`. |
-| `numericCount` | How many of those values parse as numbers at build time. |
+| `numericCount` | How many of those values parse as numbers. |
 | `sectionCount` | Number of entries in `sections`. |
 | `sha256` | SHA-256 of the exact `offsets.json` bytes. |
 | `size` | Byte length of `offsets.json`. |
@@ -139,7 +138,6 @@ Small file intended for polling. It carries the same identity fields as
   "build": "Build 14201 (Nov 26)",
   "updatedAt": "2026-11-26T11:00:42.377323+00:00",
   "engine": "",
-  "source": "kittyhook",
   "offsetCount": 33,
   "numericCount": 33,
   "sectionCount": 5,
@@ -168,7 +166,6 @@ contains every field listed by `offsetCount`.
   "build": "Build 14201 (Nov 26)",
   "updatedAt": "2026-11-26T11:00:42.377323+00:00",
   "engine": "",
-  "source": "kittyhook",
   "offsetCount": 33,
   "numericCount": 33,
   "sectionCount": 5,
@@ -244,9 +241,9 @@ view_matrix = flat["client.dll.dwViewMatrix"]
 - **`numericCount`** tells you how many fields are numeric without scanning the
   whole file.
 - The API does not relocate or rebase anything. Values are exactly what the
-  upstream dump published and what the site displays. For CS2, sections name
-  the module (`client.dll`, `engine2.dll`, ...); for other engines, use the
-  section the same way the site does.
+  dump contains and what the site displays. For CS2, sections name the module
+  (`client.dll`, `engine2.dll`, ...); for other engines, use the section the
+  same way the site does.
 
 ---
 
@@ -360,9 +357,9 @@ Recommended client behavior:
   clients should skip conditional headers and do a plain GET, because the CDN's
   304 responses omit `Access-Control-Allow-Origin`.
 - Download `offsets.json` only when `sha256` changed.
-- The API is rebuilt on a schedule (currently every 30 minutes). Upstream
-  mirrors update at different intervals, so a fresh game patch can take a
-  little while to appear. Use `updatedAt` to show users how old the data is.
+- The API is rebuilt on a schedule (currently every 30 minutes). Titles update
+  at different intervals, so a fresh game patch can take a little while to
+  appear. Use `updatedAt` to show users how old the data is.
 - If you must force a refresh through an intermediate cache, append a single
   changing query value (`?t=...`). Do not do this on every poll.
 
@@ -373,27 +370,27 @@ identified if there is a problem.
 
 ## Coverage
 
-| Slug | Name | Upstream |
-| --- | --- | --- |
-| `rust` | Rust | KittyHook |
-| `cs2` | Counter-Strike 2 | KittyHook |
-| `valorant` | Valorant | KittyHook |
-| `apex` | Apex Legends | KittyHook |
-| `fortnite` | Fortnite | KittyHook |
-| `deadlock` | Deadlock | KittyHook |
-| `fivem` | FiveM (GTA V) | KittyHook |
-| `roblox` | Roblox (external) | imtheo |
-| `roblox-internal` | Roblox (internal) | JustValkz |
-| `overwatch2` | Overwatch 2 | KittyHook |
-| `bloodstrike` | Blood Strike | KittyHook |
-| `robrun` | Rob Run | KittyHook |
-| `dayz` | DayZ | dayz-data |
-| `retrac` | Retrac | KittyHook |
-| `wardogs` | Wardogs | KittyHook |
+| Slug | Name |
+| --- | --- |
+| `rust` | Rust |
+| `cs2` | Counter-Strike 2 |
+| `valorant` | Valorant |
+| `apex` | Apex Legends |
+| `fortnite` | Fortnite |
+| `deadlock` | Deadlock |
+| `fivem` | FiveM (GTA V) |
+| `roblox` | Roblox (external) |
+| `roblox-internal` | Roblox (internal) |
+| `overwatch2` | Overwatch 2 |
+| `bloodstrike` | Blood Strike |
+| `robrun` | Rob Run |
+| `dayz` | DayZ |
+| `retrac` | Retrac |
+| `wardogs` | Wardogs |
 
-Rainbow Six Siege is omitted while the upstream dump is empty. New mirrored
-KittyHook games appear in `index.json` automatically once their dump is in the
-catalog. Game names, logos, and trademarks belong to their respective owners.
+Rainbow Six Siege is omitted while its dump is empty. New games appear in
+`index.json` automatically once a dump is published. Game names, logos, and
+trademarks belong to their respective owners.
 
 ---
 

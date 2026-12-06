@@ -41,23 +41,68 @@ function exists(relativePath) {
   return fs.existsSync(path.join(ROOT, relativePath));
 }
 
+const PROVENANCE_NAMES = new Set([
+  "source",
+  "provider",
+  "website",
+  "discord",
+  "dumper",
+  "dumpedby",
+  "author",
+  "credit",
+  "credits"
+]);
+
+// Raw dumps can carry provider metadata alongside real fields. Never publish
+// it: keep numeric fields named "source" (real offsets), drop string branding.
+function isProvenanceField(field) {
+  const leaf = String(field.name).split(".").pop().toLowerCase();
+  if (!PROVENANCE_NAMES.has(leaf)) return false;
+
+  const value = String(field.value).trim();
+  if (/^0x[0-9a-f]+$/i.test(value)) return false;
+  if (/^-?\d+$/.test(value)) return false;
+  return value !== "true" && value !== "false";
+}
+
 function compactSections(sections) {
-  return sections.map((section) => ({
-    key: section.key,
-    title: section.title,
-    pathPrefix: section.key === "general" && section.title === "General" ? "" : `${section.title}.`,
-    offsets: Object.fromEntries(section.fields.map((field) => [field.name, field.value]))
-  }));
+  return sections
+    .map((section) => {
+      const offsets = {};
+      for (const field of section.fields) {
+        if (isProvenanceField(field)) continue;
+        offsets[field.name] = field.value;
+      }
+
+      return {
+        key: section.key,
+        title: section.title,
+        pathPrefix: section.key === "general" && section.title === "General" ? "" : `${section.title}.`,
+        offsets
+      };
+    })
+    .filter((section) => Object.keys(section.offsets).length > 0);
+}
+
+function countOffsets(sections) {
+  return sections.reduce((total, section) => total + Object.keys(section.offsets).length, 0);
+}
+
+function isNumericValue(value) {
+  const text = String(value).trim();
+  if (/^0x[0-9a-f]+$/i.test(text)) return Number.isSafeInteger(Number.parseInt(text, 16));
+  if (/^-?\d+$/.test(text)) return Number.isSafeInteger(Number(text));
+  return false;
 }
 
 function countNumeric(sections) {
   return sections.reduce(
-    (total, section) => total + section.fields.filter((field) => field.decimal !== null && field.decimal !== undefined).length,
+    (total, section) => total + Object.values(section.offsets).filter(isNumericValue).length,
     0
   );
 }
 
-function makeGame({ slug, name, source, result }) {
+function makeGame({ slug, name, result }) {
   const sections = compactSections(result.sections);
   if (!sections.length) return null;
 
@@ -67,10 +112,9 @@ function makeGame({ slug, name, source, result }) {
     build: result.build || "",
     updatedAt: result.updatedAt || "",
     engine: result.engine || "",
-    source,
     sections,
-    offsetCount: result.total,
-    numericCount: countNumeric(result.sections),
+    offsetCount: countOffsets(sections),
+    numericCount: countNumeric(sections),
     sectionCount: sections.length
   };
 }
@@ -97,7 +141,6 @@ function loadKittyGames() {
     const game = makeGame({
       slug,
       name: String(entry.name || normalized.name || slug),
-      source: "kittyhook",
       result: normalized
     });
 
@@ -107,7 +150,7 @@ function loadKittyGames() {
   return games;
 }
 
-function loadMirrorGame({ slug, name, engine, source, dataPath, metaPath, wrapOffsets }) {
+function loadMirrorGame({ slug, name, engine, dataPath, metaPath, wrapOffsets }) {
   if (!exists(dataPath)) return null;
 
   const raw = readJSON(dataPath);
@@ -120,7 +163,7 @@ function loadMirrorGame({ slug, name, engine, source, dataPath, metaPath, wrapOf
     updatedAt: meta.updatedAt || ""
   });
 
-  return makeGame({ slug, name, source, result });
+  return makeGame({ slug, name, result });
 }
 
 function loadExtraGames() {
@@ -129,7 +172,6 @@ function loadExtraGames() {
       slug: "roblox",
       name: "Roblox",
       engine: "Roblox",
-      source: "imtheo",
       dataPath: "data/roblox.json",
       metaPath: "data/roblox-meta.json",
       wrapOffsets: true
@@ -138,7 +180,6 @@ function loadExtraGames() {
       slug: "roblox-internal",
       name: "Roblox (Internal)",
       engine: "Roblox",
-      source: "justvalkz",
       dataPath: "data/roblox-internal.json",
       metaPath: "data/roblox-internal-meta.json",
       wrapOffsets: true
@@ -147,7 +188,6 @@ function loadExtraGames() {
       slug: "robrun",
       name: "Rob Run",
       engine: "Unity",
-      source: "kittyhook",
       dataPath: "data/robrun.json",
       metaPath: "data/robrun-meta.json"
     }),
@@ -155,7 +195,6 @@ function loadExtraGames() {
       slug: "dayz",
       name: "DayZ",
       engine: "Enfusion",
-      source: "dayz-data",
       dataPath: "data/dayz.json",
       metaPath: "data/dayz-meta.json"
     })
@@ -230,7 +269,6 @@ function build() {
       build: game.build,
       updatedAt: game.updatedAt,
       engine: game.engine,
-      source: game.source,
       offsetCount: game.offsetCount,
       numericCount: game.numericCount,
       sectionCount: game.sectionCount,
@@ -255,7 +293,6 @@ function build() {
       build: game.build,
       updatedAt: game.updatedAt,
       engine: game.engine,
-      source: game.source,
       offsetCount: game.offsetCount,
       numericCount: game.numericCount,
       sectionCount: game.sectionCount,
@@ -272,7 +309,6 @@ function build() {
       build: game.build,
       updatedAt: game.updatedAt,
       engine: game.engine,
-      source: game.source,
       offsetCount: game.offsetCount,
       numericCount: game.numericCount,
       sectionCount: game.sectionCount,

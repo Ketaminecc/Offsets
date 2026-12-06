@@ -6,12 +6,11 @@
   "build": "Season 23 (Nov 26)",
   "updatedAt": "2026-11-26T10:05:57.788988+00:00",
   "engine": "",
-  "source": "kittyhook",
   "offsetCount": 8499,
   "numericCount": 8499,
   "sectionCount": 197,
-  "sha256": "99a0324a9c8c51fdad9a35f87279bb97090c06d418b31216f8a67bae7cf53bc5",
-  "size": 413181,
+  "sha256": "fe35c42748d68378305def7fe96c6a3a31f09c475a8b5a8de7f329432e1ebe90",
+  "size": 413156,
   "urls": {
     "offsets": "games/apex/offsets.json"
   }

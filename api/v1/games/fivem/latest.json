@@ -6,12 +6,11 @@
   "build": "b3258",
   "updatedAt": "2026-11-17T23:28:50.000Z",
   "engine": "",
-  "source": "kittyhook",
   "offsetCount": 55,
   "numericCount": 0,
   "sectionCount": 1,
-  "sha256": "fdb57b44fedbffe1209c70e7faa790d7720c0ce72ce254857a30d7b0fbe036f4",
-  "size": 2452,
+  "sha256": "15f94662a55471f8b2183fe1308e2f150aa4861875f98e80c7a57bda5d47dc7c",
+  "size": 2427,
   "urls": {
     "offsets": "games/fivem/offsets.json"
   }

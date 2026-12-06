@@ -6,12 +6,11 @@
   "build": "version-a6be0dc9d0dd480e",
   "updatedAt": "2026-12-01T03:05:00Z",
   "engine": "Roblox",
-  "source": "justvalkz",
   "offsetCount": 275,
   "numericCount": 261,
   "sectionCount": 29,
-  "sha256": "9ae30565324610173933f43e0abb8b06be3321466bd9f768072fc80888153952",
-  "size": 12827,
+  "sha256": "5a4d8ea7b897f2f6f953e64747b5843c539127c02fb0ca20f1acdac7a550ee46",
+  "size": 12802,
   "urls": {
     "offsets": "games/roblox-internal/offsets.json"
   }

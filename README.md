@@ -152,14 +152,15 @@ https://www.ketaminecc.website/Offsets/api/v1
   [`.github/scripts/build_offsets_api.js`](.github/scripts/build_offsets_api.js),
   which loads the site's own normalizer from `assets/js/api.js` so field names
   and sections match the UI exactly.
-- The **Build offsets API** workflow rebuilds `api/v1/` from the committed
-  mirrors twice an hour and commits only when data changed. It is scheduled
-  rather than push-triggered because the mirror workflows commit with
-  `GITHUB_TOKEN`, which does not trigger other push workflows.
+- The **Build offsets API** workflow rebuilds `api/v1/` from the committed data
+  twice an hour and commits only when data changed. It is scheduled rather than
+  push-triggered because the data workflows commit with `GITHUB_TOKEN`, which
+  does not trigger other push workflows.
 
-A rebuild is deterministic: running the script with unchanged mirrors produces
+A rebuild is deterministic: running the script with unchanged data produces
 zero modified files. Every game carries a SHA-256 over the exact `offsets.json`
 bytes, and that checksum—not the human `build` label—is the change signal.
+Public payloads omit provider metadata and contain only the dump fields.
 
 ## Game page
 

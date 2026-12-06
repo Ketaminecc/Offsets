@@ -6,12 +6,11 @@
   "build": "27148287",
   "updatedAt": "2026-12-04T18:24:51Z",
   "engine": "Unity IL2CPP",
-  "source": "kittyhook",
-  "offsetCount": 213,
+  "offsetCount": 212,
   "numericCount": 211,
   "sectionCount": 2,
-  "sha256": "35f0ba35f5ad182fdcec257ae5daacb08ac9139fc55045a038798518aa7645b3",
-  "size": 12942,
+  "sha256": "2561f880cceb01427b1fa6fb4e00a11530d5d3634cfecfbcfdf1269da20ccf5e",
+  "size": 12880,
   "urls": {
     "offsets": "games/robrun/offsets.json"
   }

@@ -63,6 +63,27 @@
 
   const UNWRAP_KEYS = new Set(["offsets", "categories"]);
   const SECTION_SPLIT = 1200;
+  const PROVENANCE_NAMES = new Set([
+    "source",
+    "provider",
+    "website",
+    "discord",
+    "dumper",
+    "dumpedby",
+    "author",
+    "credit",
+    "credits"
+  ]);
+
+  function isProvenanceLeaf(leaf) {
+    const name = String(leaf.path[leaf.path.length - 1] || "").toLowerCase();
+    if (!PROVENANCE_NAMES.has(name)) return false;
+
+    const value = String(leaf.value).trim();
+    if (/^0x[0-9a-f]+$/i.test(value)) return false;
+    if (/^-?\d+$/.test(value)) return false;
+    return value !== "true" && value !== "false";
+  }
 
   function isObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -348,8 +369,9 @@
 
   function normalizeOffsets(raw, meta) {
     const extra = meta || {};
-    const leaves = [];
-    collectLeaves(raw, [], leaves, true);
+    const collected = [];
+    collectLeaves(raw, [], collected, true);
+    const leaves = collected.filter((leaf) => !isProvenanceLeaf(leaf));
 
     const topGroups = new Map();
 

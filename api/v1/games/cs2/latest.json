@@ -6,12 +6,11 @@
   "build": "Build 14201 (Nov 26)",
   "updatedAt": "2026-11-26T11:00:42.377323+00:00",
   "engine": "",
-  "source": "kittyhook",
   "offsetCount": 33,
   "numericCount": 33,
   "sectionCount": 5,
-  "sha256": "f6fc9a1190f330e4b67cd7b3711e3332f4bd1e3090af13a01e37135d29f9230f",
-  "size": 2427,
+  "sha256": "1d4c921e23a93822e6357ef901464e4ae7623af98f7a34fd893218701150fe0d",
+  "size": 2402,
   "urls": {
     "offsets": "games/cs2/offsets.json"
   }

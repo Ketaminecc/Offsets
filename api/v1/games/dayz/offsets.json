@@ -6,8 +6,7 @@
   "build": "1.29.163709",
   "updatedAt": "2026-10-04T18:57:03Z",
   "engine": "Enfusion",
-  "source": "dayz-data",
-  "offsetCount": 203,
+  "offsetCount": 202,
   "numericCount": 198,
   "sectionCount": 4,
   "sections": [
@@ -238,7 +237,6 @@
         "PE-Timestamp": "0x6A72FC58",
         "Provenance": "analysis",
         "SHA256": "6e1719275798a69d61da4f80fa57fb5f2b8d1910c95477acf1cdc73da9af3129",
-        "Source": "dayz-plugins/dayz-data",
         "Verified": "2026-10-04"
       }
     }

@@ -6,12 +6,11 @@
   "build": "",
   "updatedAt": "",
   "engine": "",
-  "source": "kittyhook",
   "offsetCount": 36485,
   "numericCount": 36485,
   "sectionCount": 23,
-  "sha256": "3cccc673479effa9a022360e9045868d08bcae725ec872dd49836533b5a12a6f",
-  "size": 2409761,
+  "sha256": "adb11f6724b0a67ee63bb810be4d803c8e0eeb3fe05f4133d9f81ff77fe7fd9a",
+  "size": 2409736,
   "urls": {
     "offsets": "games/deadlock/offsets.json"
   }
