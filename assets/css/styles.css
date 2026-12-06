@@ -2074,6 +2074,14 @@ html[data-mascots="off"] .mascot-chat {
   color: var(--text);
 }
 
+/* Keep footer links clear of the fixed chat launcher on pages that show it. */
+@media (min-width: 641px) {
+  html:not([data-mascots="off"]) body[data-page="home"] .site-foot,
+  html:not([data-mascots="off"]) body[data-page="game"] .site-foot {
+    padding-right: 120px;
+  }
+}
+
 /* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 900px) {
