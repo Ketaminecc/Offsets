@@ -156,7 +156,8 @@ is not guaranteed to be unique or present for every title.
 
 ### `GET /games/{slug}/offsets.json`
 
-The full normalized dump.
+The full normalized dump. The example below is abbreviated; the real file
+contains every field listed by `offsetCount`.
 
 ```json
 {
@@ -388,9 +389,9 @@ identified if there is a problem.
 | `retrac` | Retrac | KittyHook |
 | `wardogs` | Wardogs | KittyHook |
 
-Rainbow Six Siege is omitted while the upstream dump is empty. New games appear
-in `index.json` automatically once their mirror exists. Game names, logos, and
-trademarks belong to their respective owners.
+Rainbow Six Siege is omitted while the upstream dump is empty. New mirrored
+KittyHook games appear in `index.json` automatically once their dump is in the
+catalog. Game names, logos, and trademarks belong to their respective owners.
 
 ---
 
