@@ -2,9 +2,8 @@ name: Build offsets API
 
 on:
   schedule:
-    # Rebuild from the committed mirrors twice an hour. The mirror workflows
-    # commit with GITHUB_TOKEN, which does not trigger push workflows, so this
-    # schedule is the reliable hand-off between mirror updates and the API.
+    # Mirror workflows dispatch this build after every committed change. The
+    # schedule is a fallback for missed dispatches and manual data edits.
     - cron: "7,37 * * * *"
   push:
     paths:
