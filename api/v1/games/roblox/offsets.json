@@ -1,0 +1,920 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "roblox",
+  "name": "Roblox",
+  "build": "version-a6be0dc9d0dd480e",
+  "updatedAt": "2026-12-01T18:01:00Z",
+  "engine": "Roblox",
+  "source": "imtheo",
+  "offsetCount": 394,
+  "numericCount": 394,
+  "sectionCount": 73,
+  "sections": [
+    {
+      "key": "TaskScheduler",
+      "title": "TaskScheduler",
+      "pathPrefix": "TaskScheduler.",
+      "offsets": {
+        "Pointer": "0x8F17A58",
+        "JobStart": "0xC8",
+        "JobEnd": "0xD0",
+        "JobName": "0x18",
+        "MaxFPS": "0x1000"
+      }
+    },
+    {
+      "key": "VisualEngine",
+      "title": "VisualEngine",
+      "pathPrefix": "VisualEngine.",
+      "offsets": {
+        "Pointer": "0x8A07518",
+        "Dimensions": "0xB10",
+        "ViewMatrix": "0x1B0",
+        "RenderView": "0xC50",
+        "FakeDataModel": "0xAF0"
+      }
+    },
+    {
+      "key": "FakeDataModel",
+      "title": "FakeDataModel",
+      "pathPrefix": "FakeDataModel.",
+      "offsets": {
+        "Pointer": "0x8F64F10",
+        "RealDataModel": "0x1F8"
+      }
+    },
+    {
+      "key": "RenderView",
+      "title": "RenderView",
+      "pathPrefix": "RenderView.",
+      "offsets": {
+        "LightingValid": "0x0",
+        "SkyValid": "0x0",
+        "VisualEngine": "0x0",
+        "DeviceD3D11": "0x0"
+      }
+    },
+    {
+      "key": "ScriptContext",
+      "title": "ScriptContext",
+      "pathPrefix": "ScriptContext.",
+      "offsets": {
+        "RequireBypass": "0x0"
+      }
+    },
+    {
+      "key": "ModuleScript",
+      "title": "ModuleScript",
+      "pathPrefix": "ModuleScript.",
+      "offsets": {
+        "IsCoreScript": "0x0",
+        "GUID": "0xB8",
+        "Hash": "0x0",
+        "ByteCode": "0x0"
+      }
+    },
+    {
+      "key": "MouseService",
+      "title": "MouseService",
+      "pathPrefix": "MouseService.",
+      "offsets": {
+        "SensitivityPointer": "0x0",
+        "InputObject": "0xE8",
+        "InputObject2": "0xF8",
+        "MousePosition": "0xBC"
+      }
+    },
+    {
+      "key": "PlayerConfigurer",
+      "title": "PlayerConfigurer",
+      "pathPrefix": "PlayerConfigurer.",
+      "offsets": {
+        "Pointer": "0x0"
+      }
+    },
+    {
+      "key": "Instance",
+      "title": "Instance",
+      "pathPrefix": "Instance.",
+      "offsets": {
+        "This": "0x8",
+        "NameContainer": "0x68",
+        "Name": "0x0",
+        "ChildrenStart": "0x70",
+        "ChildrenEnd": "0x8",
+        "Parent": "0x60",
+        "ClassDescriptor": "0x18",
+        "ClassName": "0x8",
+        "ClassBase": "0x1B8"
+      }
+    },
+    {
+      "key": "Misc",
+      "title": "Misc",
+      "pathPrefix": "Misc.",
+      "offsets": {
+        "StringLength": "0x10",
+        "Adornee": "0xD8",
+        "Value": "0xA0",
+        "AnimationId": "0xA8"
+      }
+    },
+    {
+      "key": "HandleAdornment",
+      "title": "HandleAdornment",
+      "pathPrefix": "HandleAdornment.",
+      "offsets": {
+        "CFrame": "0x100"
+      }
+    },
+    {
+      "key": "DataModel",
+      "title": "DataModel",
+      "pathPrefix": "DataModel.",
+      "offsets": {
+        "PlaceId": "0x0",
+        "GameId": "0x0",
+        "CreatorId": "0x0",
+        "GameLoaded": "0x5B8",
+        "JobId": "0x108",
+        "Workspace": "0x168",
+        "ScriptContext": "0x440",
+        "PlaceVersion": "0x1BC",
+        "ServerIP": "0x5A0",
+        "ToRenderView1": "0x1D8",
+        "ToRenderView2": "0x8",
+        "ToRenderView3": "0x28",
+        "PrimitiveCount": "0x1A5"
+      }
+    },
+    {
+      "key": "RunService",
+      "title": "RunService",
+      "pathPrefix": "RunService.",
+      "offsets": {
+        "HeartbeatTask": "0x1F8",
+        "HeartbeatFPS": "0xDC"
+      }
+    },
+    {
+      "key": "RenderJob",
+      "title": "RenderJob",
+      "pathPrefix": "RenderJob.",
+      "offsets": {
+        "RenderView": "0x1E0",
+        "FakeDataModel": "0x38",
+        "RealDataModel": "0x1F0"
+      }
+    },
+    {
+      "key": "Workspace",
+      "title": "Workspace",
+      "pathPrefix": "Workspace.",
+      "offsets": {
+        "World": "0x408",
+        "ReadOnlyGravity": "0x9F8",
+        "DistributedGameTime": "0x4C8",
+        "CurrentCamera": "0x4A8"
+      }
+    },
+    {
+      "key": "World",
+      "title": "World",
+      "pathPrefix": "World.",
+      "offsets": {
+        "Gravity": "0x210",
+        "worldStepsPerSec": "0x870",
+        "FallenPartsDestroyHeight": "0x204",
+        "AirProperties": "0x228",
+        "Primitives": "0x298"
+      }
+    },
+    {
+      "key": "AirProperties",
+      "title": "AirProperties",
+      "pathPrefix": "AirProperties.",
+      "offsets": {
+        "AirDensity": "0x18",
+        "GlobalWind": "0x3C"
+      }
+    },
+    {
+      "key": "Terrain",
+      "title": "Terrain",
+      "pathPrefix": "Terrain.",
+      "offsets": {
+        "GrassLength": "0x1D8",
+        "WaterReflectance": "0x1E0",
+        "WaterTransparency": "0x1E4",
+        "WaterWaveSize": "0x1E8",
+        "WaterWaveSpeed": "0x1EC",
+        "WaterColor": "0x1C8",
+        "MaterialColors": "0x4A8"
+      }
+    },
+    {
+      "key": "MaterialColors",
+      "title": "MaterialColors",
+      "pathPrefix": "MaterialColors.",
+      "offsets": {
+        "Asphalt": "0x30",
+        "Basalt": "0x27",
+        "Brick": "0xF",
+        "Cobblestone": "0x33",
+        "Concrete": "0xC",
+        "CrackedLava": "0x2D",
+        "Glacier": "0x1B",
+        "Grass": "0x6",
+        "Ground": "0x2A",
+        "Ice": "0x36",
+        "LeafyGrass": "0x39",
+        "Limestone": "0x3F",
+        "Mud": "0x24",
+        "Pavement": "0x42",
+        "Rock": "0x18",
+        "Salt": "0x3C",
+        "Sand": "0x12",
+        "Sandstone": "0x21",
+        "Slate": "0x9",
+        "Snow": "0x1E",
+        "WoodPlanks": "0x15"
+      }
+    },
+    {
+      "key": "Sound",
+      "title": "Sound",
+      "pathPrefix": "Sound.",
+      "offsets": {
+        "SoundId": "0xB0",
+        "RollOffMaxDistance": "0x100",
+        "RollOffMinDistance": "0x104",
+        "PlaybackSpeed": "0xFC",
+        "Volume": "0x110",
+        "SoundGroup": "0xD0",
+        "IsPlaying": "0x118",
+        "Looped": "0x115"
+      }
+    },
+    {
+      "key": "SpawnLocation",
+      "title": "SpawnLocation",
+      "pathPrefix": "SpawnLocation.",
+      "offsets": {
+        "AllowTeamChangeOnTouch": "0x3D",
+        "Enabled": "0x1D9",
+        "Neutral": "0x1DA",
+        "ForcefieldDuration": "0x1D0",
+        "TeamColor": "0x1D4"
+      }
+    },
+    {
+      "key": "SurfaceAppearance",
+      "title": "SurfaceAppearance",
+      "pathPrefix": "SurfaceAppearance.",
+      "offsets": {
+        "AlphaMode": "0x1D8",
+        "Color": "0x1C0",
+        "ColorMap": "0xB0",
+        "EmissiveMaskContent": "0xE0",
+        "EmissiveStrength": "0x1DC",
+        "EmissiveTint": "0x1CC",
+        "MetalnessMap": "0x110",
+        "NormalMap": "0x140",
+        "RoughnessMap": "0x170"
+      }
+    },
+    {
+      "key": "ParticleEmitter",
+      "title": "ParticleEmitter",
+      "pathPrefix": "ParticleEmitter.",
+      "offsets": {
+        "Brightness": "0x544",
+        "LightEmission": "0x560",
+        "LightInfluence": "0x564",
+        "Texture": "0x498",
+        "ZOffset": "0x58C",
+        "Lifetime": "0x50C",
+        "Rate": "0x570",
+        "Rotation": "0x51C",
+        "RotSpeed": "0x514",
+        "Speed": "0x524",
+        "SpreadAngle": "0x52C",
+        "Acceleration": "0x4E8",
+        "Drag": "0x548",
+        "TimeScale": "0x584",
+        "VelocityInheritance": "0x588"
+      }
+    },
+    {
+      "key": "Beam",
+      "title": "Beam",
+      "pathPrefix": "Beam.",
+      "offsets": {
+        "Brightness": "0x168",
+        "LightEmission": "0x174",
+        "LightInfluence": "0x178",
+        "Texture": "0x128",
+        "TextureLength": "0x184",
+        "TextureSpeed": "0x18C",
+        "ZOffset": "0x198",
+        "Attachment0": "0x148",
+        "Attachment1": "0x158",
+        "CurveSize0": "0x16C",
+        "CurveSize1": "0x170",
+        "Width0": "0x190",
+        "Width1": "0x194"
+      }
+    },
+    {
+      "key": "Player",
+      "title": "Player",
+      "pathPrefix": "Player.",
+      "offsets": {
+        "LocalPlayer": "0x118",
+        "UserId": "0xB8",
+        "DisplayName": "0x120",
+        "HealthDisplayDistance": "0x3C0",
+        "NameDisplayDistance": "0x3D0",
+        "ModelInstance": "0x2C0",
+        "Team": "0x300",
+        "TeamColor": "0x3D8",
+        "LocaleId": "0x0",
+        "AccountAge": "0x384",
+        "MinZoomDistance": "0x394",
+        "MaxZoomDistance": "0x390",
+        "CameraMode": "0x398",
+        "Mouse": "0x1330"
+      }
+    },
+    {
+      "key": "Team",
+      "title": "Team",
+      "pathPrefix": "Team.",
+      "offsets": {
+        "BrickColor": "0xA0"
+      }
+    },
+    {
+      "key": "Humanoid",
+      "title": "Humanoid",
+      "pathPrefix": "Humanoid.",
+      "offsets": {
+        "Health": "0x184",
+        "MaxHealth": "0x1A0",
+        "Walkspeed": "0x1C8",
+        "WalkspeedCheck": "0x39C",
+        "JumpPower": "0x19C",
+        "JumpHeight": "0x198",
+        "HipHeight": "0x0",
+        "MaxSlopeAngle": "0x1A4",
+        "SeatPart": "0xF0",
+        "HumanoidRootPart": "0x460",
+        "CameraOffset": "0x110",
+        "HealthDisplayDistance": "0x17C",
+        "NameDisplayDistance": "0x1A8",
+        "DisplayDistanceType": "0x174",
+        "HealthDisplayType": "0x180",
+        "NameOcclusion": "0x1AC",
+        "DisplayName": "0xA0",
+        "MoveDirection": "0x134",
+        "RigType": "0x1B8",
+        "Jump": "0x1D4",
+        "Sit": "0x1D6",
+        "PlatformStand": "0x1D5",
+        "UseJumpPower": "0x1D9",
+        "AutomaticScalingEnabled": "0x1CE",
+        "BreakJointsOnDeath": "0x1D0",
+        "EvaluateStateMachine": "0x1D1",
+        "RequiresNeck": "0x1D6",
+        "AutoJumpEnabled": "0x1CC",
+        "AutoRotate": "0x1CD",
+        "IsWalking": "0xA3E",
+        "MoveToPoint": "0x158",
+        "MoveToPart": "0x100",
+        "WalkTimer": "0x0",
+        "HumanoidState": "0x8A8",
+        "HumanoidStateID": "0x20",
+        "FloorMaterial": "0x178",
+        "TargetPoint": "0x140"
+      }
+    },
+    {
+      "key": "Seat",
+      "title": "Seat",
+      "pathPrefix": "Seat.",
+      "offsets": {
+        "Occupant": "0x200"
+      }
+    },
+    {
+      "key": "VehicleSeat",
+      "title": "VehicleSeat",
+      "pathPrefix": "VehicleSeat.",
+      "offsets": {
+        "MaxSpeed": "0x210",
+        "SteerFloat": "0x214",
+        "ThrottleFloat": "0x218",
+        "Torque": "0x21C",
+        "TurnSpeed": "0x220"
+      }
+    },
+    {
+      "key": "StatsItem",
+      "title": "StatsItem",
+      "pathPrefix": "StatsItem.",
+      "offsets": {
+        "Value": "0x98"
+      }
+    },
+    {
+      "key": "Tool",
+      "title": "Tool",
+      "pathPrefix": "Tool.",
+      "offsets": {
+        "Tooltip": "0x458",
+        "TextureId": "0x350",
+        "Grip": "0x49C",
+        "Enabled": "0x4A9",
+        "CanBeDropped": "0x4A8",
+        "ManualActivationOnly": "0x4AA",
+        "RequiresHandle": "0x95"
+      }
+    },
+    {
+      "key": "Clothing",
+      "title": "Clothing",
+      "pathPrefix": "Clothing.",
+      "offsets": {
+        "Template": "0xE8",
+        "Color3": "0x108"
+      }
+    },
+    {
+      "key": "CharacterMesh",
+      "title": "CharacterMesh",
+      "pathPrefix": "CharacterMesh.",
+      "offsets": {
+        "BaseTextureId": "0xB0",
+        "OverlayTextureId": "0x110",
+        "MeshId": "0xE0",
+        "BodyPart": "0x130"
+      }
+    },
+    {
+      "key": "Camera",
+      "title": "Camera",
+      "pathPrefix": "Camera.",
+      "offsets": {
+        "Position": "0x0",
+        "Rotation": "0x0",
+        "CameraSubject": "0xB0",
+        "FieldOfView": "0x128",
+        "ImagePlaneDepth": "0x2D4",
+        "CameraType": "0x120",
+        "Viewport": "0x284",
+        "ViewportSize": "0x2C4"
+      }
+    },
+    {
+      "key": "BasePart",
+      "title": "BasePart",
+      "pathPrefix": "BasePart.",
+      "offsets": {
+        "Primitive": "0x178",
+        "Transparency": "0x118",
+        "Color3": "0x11C",
+        "Shape": "0x1C0",
+        "Massless": "0x122",
+        "CastShadow": "0x120",
+        "Locked": "0x121",
+        "Reflectance": "0xF4"
+      }
+    },
+    {
+      "key": "Primitive",
+      "title": "Primitive",
+      "pathPrefix": "Primitive.",
+      "offsets": {
+        "Position": "0xD4",
+        "Validate": "0x6",
+        "Owner": "0x220",
+        "Size": "0x1C4",
+        "Rotation": "0xB0",
+        "Flags": "0x1BE",
+        "Material": "0x256",
+        "AssemblyLinearVelocity": "0xE0",
+        "AssemblyAngularVelocity": "0xEC"
+      }
+    },
+    {
+      "key": "PrimitiveFlags",
+      "title": "PrimitiveFlags",
+      "pathPrefix": "PrimitiveFlags.",
+      "offsets": {
+        "Anchored": "0x2",
+        "CanCollide": "0x8",
+        "CanTouch": "0x10",
+        "CanQuery": "0x20"
+      }
+    },
+    {
+      "key": "MeshPart",
+      "title": "MeshPart",
+      "pathPrefix": "MeshPart.",
+      "offsets": {
+        "MeshId": "0x310",
+        "Texture": "0x340",
+        "MeshSize": "0x208"
+      }
+    },
+    {
+      "key": "Model",
+      "title": "Model",
+      "pathPrefix": "Model.",
+      "offsets": {
+        "PrimaryPart": "0x248",
+        "Scale": "0x134"
+      }
+    },
+    {
+      "key": "SpecialMesh",
+      "title": "SpecialMesh",
+      "pathPrefix": "SpecialMesh.",
+      "offsets": {
+        "Scale": "0xAC",
+        "MeshId": "0xE0"
+      }
+    },
+    {
+      "key": "Attachment",
+      "title": "Attachment",
+      "pathPrefix": "Attachment.",
+      "offsets": {
+        "Position": "0xAC"
+      }
+    },
+    {
+      "key": "JointInstance",
+      "title": "JointInstance",
+      "pathPrefix": "JointInstance.",
+      "offsets": {
+        "Part0": "0x100",
+        "Part1": "0x110"
+      }
+    },
+    {
+      "key": "WeldConstraint",
+      "title": "WeldConstraint",
+      "pathPrefix": "WeldConstraint.",
+      "offsets": {
+        "Part0": "0xA0",
+        "Part1": "0xB0"
+      }
+    },
+    {
+      "key": "UnionOperation",
+      "title": "UnionOperation",
+      "pathPrefix": "UnionOperation.",
+      "offsets": {
+        "AssetId": "0x310"
+      }
+    },
+    {
+      "key": "PlayerMouse",
+      "title": "PlayerMouse",
+      "pathPrefix": "PlayerMouse.",
+      "offsets": {
+        "Workspace": "0x138",
+        "Icon": "0xB0"
+      }
+    },
+    {
+      "key": "GuiObject",
+      "title": "GuiObject",
+      "pathPrefix": "GuiObject.",
+      "offsets": {
+        "ScreenGui_Enabled": "0x0",
+        "Position": "0x2A8",
+        "Size": "0x2C8",
+        "Visible": "0x72D",
+        "Image": "0x670",
+        "Text": "0xA30",
+        "RichText": "0x7C8",
+        "BackgroundColor3": "0x2D8",
+        "BorderColor3": "0x2E4",
+        "TextColor3": "0xAE0",
+        "LayoutOrder": "0x314",
+        "ZIndex": "0x33C",
+        "BackgroundTransparency": "0x2E4",
+        "Rotation": "0xD0"
+      }
+    },
+    {
+      "key": "GuiBase2D",
+      "title": "GuiBase2D",
+      "pathPrefix": "GuiBase2D.",
+      "offsets": {
+        "AbsoluteSize": "0x0",
+        "AbsolutePosition": "0xF4",
+        "AbsoluteRotation": "0xD0"
+      }
+    },
+    {
+      "key": "UserInputService",
+      "title": "UserInputService",
+      "pathPrefix": "UserInputService.",
+      "offsets": {
+        "WindowInputState": "0x288"
+      }
+    },
+    {
+      "key": "WindowInputState",
+      "title": "WindowInputState",
+      "pathPrefix": "WindowInputState.",
+      "offsets": {
+        "CurrentTextBox": "0x48",
+        "CapsLock": "0x40"
+      }
+    },
+    {
+      "key": "Textures",
+      "title": "Textures",
+      "pathPrefix": "Textures.",
+      "offsets": {
+        "Decal_Texture": "0x1C8",
+        "Texture_Texture": "0x1C8"
+      }
+    },
+    {
+      "key": "Lighting",
+      "title": "Lighting",
+      "pathPrefix": "Lighting.",
+      "offsets": {
+        "ClockTime": "0xB0",
+        "Brightness": "0x100",
+        "EnvironmentDiffuseScale": "0x104",
+        "EnvironmentSpecularScale": "0x108",
+        "FogStart": "0x118",
+        "FogEnd": "0x114",
+        "FogColor": "0xDC",
+        "Ambient": "0xB8",
+        "OutdoorAmbient": "0xE8",
+        "ColorShift_Bottom": "0xC4",
+        "ColorShift_Top": "0xD0",
+        "ExposureCompensation": "0x10C",
+        "GeographicLatitude": "0x11C",
+        "LightColor": "0x14C",
+        "GradientTop": "0x140",
+        "LightDirection": "0x158",
+        "GradientBottom": "0x180",
+        "GlobalShadows": "0x132",
+        "MoonPosition": "0x174",
+        "SunPosition": "0x168",
+        "Source": "0x164",
+        "Sky": "0x1B8"
+      }
+    },
+    {
+      "key": "Sky",
+      "title": "Sky",
+      "pathPrefix": "Sky.",
+      "offsets": {
+        "SkyboxBk": "0xE0",
+        "SkyboxDn": "0x110",
+        "SkyboxFt": "0x140",
+        "SkyboxLf": "0x170",
+        "SkyboxRt": "0x1A0",
+        "SkyboxUp": "0x1D0",
+        "SunAngularSize": "0x224",
+        "MoonAngularSize": "0x22C",
+        "SunTextureId": "0x200",
+        "MoonTextureId": "0xB0",
+        "SkyboxOrientation": "0x220",
+        "StarCount": "0x230"
+      }
+    },
+    {
+      "key": "Atmosphere",
+      "title": "Atmosphere",
+      "pathPrefix": "Atmosphere.",
+      "offsets": {
+        "Density": "0xB8",
+        "Offset": "0xC4",
+        "Color": "0xA0",
+        "Decay": "0xAC",
+        "Glare": "0xBC",
+        "Haze": "0xC0"
+      }
+    },
+    {
+      "key": "BloomEffect",
+      "title": "BloomEffect",
+      "pathPrefix": "BloomEffect.",
+      "offsets": {
+        "Intensity": "0xA0",
+        "Size": "0xA4",
+        "Threshold": "0xA8",
+        "Enabled": "0x98"
+      }
+    },
+    {
+      "key": "DepthOfFieldEffect",
+      "title": "DepthOfFieldEffect",
+      "pathPrefix": "DepthOfFieldEffect.",
+      "offsets": {
+        "FocusDistance": "0xA4",
+        "FarIntensity": "0xA0",
+        "NearIntensity": "0xAC",
+        "InFocusRadius": "0xA8",
+        "Enabled": "0x98"
+      }
+    },
+    {
+      "key": "SunRaysEffect",
+      "title": "SunRaysEffect",
+      "pathPrefix": "SunRaysEffect.",
+      "offsets": {
+        "Intensity": "0xA0",
+        "Spread": "0xA4",
+        "Enabled": "0x98"
+      }
+    },
+    {
+      "key": "ColorCorrectionEffect",
+      "title": "ColorCorrectionEffect",
+      "pathPrefix": "ColorCorrectionEffect.",
+      "offsets": {
+        "Brightness": "0xDC",
+        "Contrast": "0xE4",
+        "TintColor": "0xD0",
+        "Enabled": "0x98"
+      }
+    },
+    {
+      "key": "ColorGradingEffect",
+      "title": "ColorGradingEffect",
+      "pathPrefix": "ColorGradingEffect.",
+      "offsets": {
+        "TonemapperPreset": "0xA0",
+        "Enabled": "0x98"
+      }
+    },
+    {
+      "key": "BlurEffect",
+      "title": "BlurEffect",
+      "pathPrefix": "BlurEffect.",
+      "offsets": {
+        "Size": "0xA0",
+        "Enabled": "0x98"
+      }
+    },
+    {
+      "key": "ProximityPrompt",
+      "title": "ProximityPrompt",
+      "pathPrefix": "ProximityPrompt.",
+      "offsets": {
+        "ActionText": "0x98",
+        "ObjectText": "0xB8",
+        "HoldDuration": "0x108",
+        "MaxActivationDistance": "0x110",
+        "KeyCode": "0x10C",
+        "GamepadKeyCode": "0x104",
+        "Enabled": "0x11E",
+        "RequiresLineOfSight": "0x11F"
+      }
+    },
+    {
+      "key": "ClickDetector",
+      "title": "ClickDetector",
+      "pathPrefix": "ClickDetector.",
+      "offsets": {
+        "MaxActivationDistance": "0xD0",
+        "MouseIcon": "0xB0"
+      }
+    },
+    {
+      "key": "DragDetector",
+      "title": "DragDetector",
+      "pathPrefix": "DragDetector.",
+      "offsets": {
+        "ReferenceInstance": "0x1B8",
+        "MaxActivationDistance": "0xD0",
+        "MaxDragAngle": "0x270",
+        "MaxDragTranslation": "0x234",
+        "MinDragAngle": "0x27C",
+        "MinDragTranslation": "0x240",
+        "ActivatedCursorIcon": "0x188",
+        "CursorIcon": "0xB0",
+        "MaxForce": "0x274",
+        "MaxTorque": "0x278",
+        "Responsiveness": "0x288"
+      }
+    },
+    {
+      "key": "AnimationTrack",
+      "title": "AnimationTrack",
+      "pathPrefix": "AnimationTrack.",
+      "offsets": {
+        "Animation": "0xA0",
+        "Animator": "0xF8",
+        "Speed": "0xBC",
+        "TimePosition": "0xC0",
+        "Looped": "0xCD",
+        "IsPlaying": "0xA48"
+      }
+    },
+    {
+      "key": "Animator",
+      "title": "Animator",
+      "pathPrefix": "Animator.",
+      "offsets": {
+        "ActiveAnimations": "0x920"
+      }
+    },
+    {
+      "key": "LocalScript",
+      "title": "LocalScript",
+      "pathPrefix": "LocalScript.",
+      "offsets": {
+        "GUID": "0xB8",
+        "Hash": "0x188",
+        "ByteCode": "0x0"
+      }
+    },
+    {
+      "key": "ByteCode",
+      "title": "ByteCode",
+      "pathPrefix": "ByteCode.",
+      "offsets": {
+        "Size": "0x28",
+        "Pointer": "0x18"
+      }
+    },
+    {
+      "key": "Script",
+      "title": "Script",
+      "pathPrefix": "Script.",
+      "offsets": {
+        "GUID": "0xB8",
+        "Hash": "0x188",
+        "ByteCode": "0x0"
+      }
+    },
+    {
+      "key": "MeshContentProvider",
+      "title": "MeshContentProvider",
+      "pathPrefix": "MeshContentProvider.",
+      "offsets": {
+        "LRUHolder": "0xC0"
+      }
+    },
+    {
+      "key": "LRUHolder",
+      "title": "LRUHolder",
+      "pathPrefix": "LRUHolder.",
+      "offsets": {
+        "MemEnforcedLRUCache": "0x20"
+      }
+    },
+    {
+      "key": "MemEnforcedLRUCache",
+      "title": "MemEnforcedLRUCache",
+      "pathPrefix": "MemEnforcedLRUCache.",
+      "offsets": {
+        "Head": "0x8"
+      }
+    },
+    {
+      "key": "LRUNode",
+      "title": "LRUNode",
+      "pathPrefix": "LRUNode.",
+      "offsets": {
+        "Next": "0x0",
+        "AssetID": "0x10",
+        "CachedItem": "0x38"
+      }
+    },
+    {
+      "key": "CachedItem",
+      "title": "CachedItem",
+      "pathPrefix": "CachedItem.",
+      "offsets": {
+        "FileMeshData": "0x28"
+      }
+    },
+    {
+      "key": "FileMeshData",
+      "title": "FileMeshData",
+      "pathPrefix": "FileMeshData.",
+      "offsets": {
+        "AABBMin": "0x180",
+        "AABBMax": "0x18C",
+        "Vertices": "0x0",
+        "VerticesEnd": "0x8",
+        "Faces": "0x30",
+        "FacesEnd": "0x38"
+      }
+    }
+  ]
+}

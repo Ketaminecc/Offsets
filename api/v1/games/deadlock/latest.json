@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "deadlock",
+  "name": "Deadlock",
+  "build": "",
+  "updatedAt": "",
+  "engine": "",
+  "source": "kittyhook",
+  "offsetCount": 36485,
+  "numericCount": 36485,
+  "sectionCount": 23,
+  "sha256": "3cccc673479effa9a022360e9045868d08bcae725ec872dd49836533b5a12a6f",
+  "size": 2409761,
+  "urls": {
+    "offsets": "games/deadlock/offsets.json"
+  }
+}

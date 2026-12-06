@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "roblox-internal",
+  "name": "Roblox (Internal)",
+  "build": "version-a6be0dc9d0dd480e",
+  "updatedAt": "2026-12-01T03:05:00Z",
+  "engine": "Roblox",
+  "source": "justvalkz",
+  "offsetCount": 275,
+  "numericCount": 261,
+  "sectionCount": 29,
+  "sha256": "9ae30565324610173933f43e0abb8b06be3321466bd9f768072fc80888153952",
+  "size": 12827,
+  "urls": {
+    "offsets": "games/roblox-internal/offsets.json"
+  }
+}

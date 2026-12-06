@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "roblox",
+  "name": "Roblox",
+  "build": "version-a6be0dc9d0dd480e",
+  "updatedAt": "2026-12-01T18:01:00Z",
+  "engine": "Roblox",
+  "source": "imtheo",
+  "offsetCount": 394,
+  "numericCount": 394,
+  "sectionCount": 73,
+  "sha256": "95275a26e4a9ad077c0aa8b5dbd954339742f86055b6324511f91e750d9149e4",
+  "size": 22044,
+  "urls": {
+    "offsets": "games/roblox/offsets.json"
+  }
+}

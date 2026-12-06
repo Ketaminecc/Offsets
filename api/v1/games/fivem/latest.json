@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "fivem",
+  "name": "FiveM (GTA V)",
+  "build": "b3258",
+  "updatedAt": "2026-11-17T23:28:50.000Z",
+  "engine": "",
+  "source": "kittyhook",
+  "offsetCount": 55,
+  "numericCount": 0,
+  "sectionCount": 1,
+  "sha256": "fdb57b44fedbffe1209c70e7faa790d7720c0ce72ce254857a30d7b0fbe036f4",
+  "size": 2452,
+  "urls": {
+    "offsets": "games/fivem/offsets.json"
+  }
+}

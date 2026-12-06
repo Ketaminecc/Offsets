@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "wardogs",
+  "name": "Wardogs",
+  "build": "UE 5.7.4.0 (Nov 26 Patch)",
+  "updatedAt": "2026-11-26T10:11:58.985985+00:00",
+  "engine": "Unreal Engine 5.7.4.0",
+  "source": "kittyhook",
+  "offsetCount": 79,
+  "numericCount": 79,
+  "sectionCount": 15,
+  "sha256": "915cf06ebff8048d061cb06d1530acdd219f8babf728f386495e1549cf9204ec",
+  "size": 5125,
+  "urls": {
+    "offsets": "games/wardogs/offsets.json"
+  }
+}

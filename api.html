@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090909">
+  <title>Offsets API - Ketamine.cc</title>
+  <meta name="description" content="Fetch Ketamine.cc game offsets from a CDN-backed JSON API and auto-update after a patch.">
+  <meta property="og:title" content="Offsets API - Ketamine.cc">
+  <meta property="og:description" content="Fetch game offsets from a CDN-backed JSON API and auto-update.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/Minecraftia.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css?v=27">
+  <link rel="stylesheet" href="assets/css/api.css?v=2">
+</head>
+<body data-page="api">
+  <a class="skip-link" href="#main">Skip to docs</a>
+
+  <div class="page">
+    <header class="site-head is-plain">
+      <a class="back-link" href="index.html" aria-label="Back to games">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M19 12H5"></path>
+          <path d="m10 7-5 5 5 5"></path>
+        </svg>
+        <span>Games</span>
+      </a>
+      <a class="brand" href="index.html" aria-label="Ketamine.cc home">Ketamine<span class="brand-domain">.cc</span></a>
+      <a class="shop-link" href="https://www.ketaminecc.website/" aria-label="Ketamine.cc shop">
+        <span>Shop</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M7 17 17 7"></path>
+          <path d="M9 7h8v8"></path>
+        </svg>
+      </a>
+    </header>
+
+    <main class="api-main" id="main">
+      <section class="api-hero">
+        <p class="api-kicker">Developer API</p>
+        <h1>Offsets, on tap.</h1>
+        <p>
+          Fetch the same offsets this site displays from a CDN-backed JSON API. Poll one small
+          file, compare a SHA-256, and swap in new values after a game patch. No key, no cookies,
+          no server to keep online.
+        </p>
+        <div class="api-badges">
+          <span>v1</span>
+          <span>JSON</span>
+          <span>No API key</span>
+          <span>15 games</span>
+          <span>SHA-256 verified</span>
+        </div>
+        <div class="api-base">
+          <code>https://www.ketaminecc.website/Offsets/api/v1</code>
+        </div>
+      </section>
+
+      <nav class="api-toc" aria-label="API documentation">
+        <a href="#quick-start">Quick start</a>
+        <a href="#endpoints">Endpoints</a>
+        <a href="#response">Response</a>
+        <a href="#auto-update">Auto-update</a>
+        <a href="#caching">Caching</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#versioning">Versioning</a>
+      </nav>
+
+      <section class="api-section" id="quick-start">
+        <h2>Quick start</h2>
+        <div class="api-code"><pre><code>BASE=https://www.ketaminecc.website/Offsets/api/v1
+
+# Catalog: every game, build, size, and checksum
+curl -sS "$BASE/index.json"
+
+# Poll this (~1 KB) instead of the full dump
+curl -sS "$BASE/games/cs2/latest.json"
+
+# Fetch the offsets and verify them
+curl -sS "$BASE/games/cs2/offsets.json" -o cs2.json
+sha256sum cs2.json</code></pre></div>
+        <p>
+          Every response is UTF-8 JSON. All <code>urls</code> inside responses are relative to
+          the base URL, not to the file that contains them.
+        </p>
+      </section>
+
+      <section class="api-section" id="endpoints">
+        <h2>Endpoints</h2>
+        <div class="api-endpoints">
+          <article class="api-endpoint">
+            <div class="api-endpoint-head">
+              <span class="api-method">GET</span>
+              <code>/index.json</code>
+            </div>
+            <p>Complete catalog: slugs, display names, builds, update times, counts, checksums, and per-game URLs.</p>
+          </article>
+          <article class="api-endpoint">
+            <div class="api-endpoint-head">
+              <span class="api-method">GET</span>
+              <code>/games/{slug}/latest.json</code>
+            </div>
+            <p>Small probe file. Poll this, compare <code>sha256</code>, and download the dump only when it changed.</p>
+          </article>
+          <article class="api-endpoint">
+            <div class="api-endpoint-head">
+              <span class="api-method">GET</span>
+              <code>/games/{slug}/offsets.json</code>
+            </div>
+            <p>The complete normalized offering for one game, grouped into sections with a name-to-value map.</p>
+          </article>
+        </div>
+        <div class="api-callout">
+          <p>
+            <strong>Unknown slugs return the site's HTML 404 page.</strong> This API is static.
+            Treat any non-2xx response, or a body that is not JSON, as a failed refresh and keep
+            your last known-good cache.
+          </p>
+        </div>
+      </section>
+
+      <section class="api-section" id="response">
+        <h2>Response shape</h2>
+        <p>
+          <code>offsets.json</code> carries metadata plus an ordered <code>sections</code> array.
+          Each section has a stable <code>key</code>, a display <code>title</code>, a
+          <code>pathPrefix</code>, and an <code>offsets</code> map of field name to value string.
+        </p>
+        <div class="api-code"><pre><code>{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "cs2",
+  "name": "Counter-Strike 2",
+  "build": "Build 14201 (Nov 26)",
+  "updatedAt": "2026-11-26T11:00:42.377323+00:00",
+  "engine": "",
+  "source": "kittyhook",
+  "offsetCount": 33,
+  "numericCount": 33,
+  "sectionCount": 5,
+  "sections": [
+    {
+      "key": "client.dll",
+      "title": "client.dll",
+      "pathPrefix": "client.dll.",
+      "offsets": {
+        "dwEntityList": "0x27145B0",
+        "dwLocalPlayerPawn": "0x255EAB8",
+        "dwViewMatrix": "0x25643D0"
+      }
+    }
+  ]
+}</code></pre></div>
+        <h3>Field paths</h3>
+        <p>
+          The full path is <code>section.pathPrefix + fieldName</code>. For example,
+          <code>client.dll.dwViewMatrix</code> or <code>Globals.GWorld</code>. The
+          <code>General</code> section has an empty prefix, so its paths are just the field names.
+        </p>
+        <div class="api-code"><pre><code>flat = {}
+for section in data["sections"]:
+    for name, value in section["offsets"].items():
+        flat[section["pathPrefix"] + name] = value
+
+view_matrix = flat["client.dll.dwViewMatrix"]</code></pre></div>
+        <h3>Values</h3>
+        <ul>
+          <li>Hex addresses are strings like <code>"0x25643D0"</code>. Parse as unsigned base 16.</li>
+          <li>Decimal values are strings like <code>"88"</code>. Parse as base 10 when there is no <code>0x</code> prefix.</li>
+          <li>Non-numeric literals exist. FiveM currently publishes <code>"resolved"</code> placeholders; other dumps can contain <code>"true"</code> or <code>"false"</code>.</li>
+          <li><code>numericCount</code> reports how many fields are numeric, so you can detect placeholder-only dumps without scanning every value.</li>
+        </ul>
+      </section>
+
+      <section class="api-section" id="auto-update">
+        <h2>Auto-update</h2>
+        <p>
+          Use <code>latest.json</code> as the change signal and <code>offsets.json</code> as the
+          payload. Never replace a working cache with an unverified download.
+        </p>
+        <ol class="api-steps">
+          <li>Load your cached offsets and the matching <code>latest.json</code> at startup.</li>
+          <li>Every 10–15 minutes, fetch <code>latest.json</code> (or send a conditional request).</li>
+          <li>If <code>sha256</code> matches your cache, do nothing.</li>
+          <li>Otherwise download <code>offsets.json</code>, hash the raw bytes, and compare with <code>latest.sha256</code>.</li>
+          <li>On a match, parse, rebuild your lookup table, and swap it in atomically.</li>
+          <li>On any failure, keep the last known-good data and retry with backoff.</li>
+        </ol>
+        <div class="api-code"><pre><code>import hashlib
+import json
+import pathlib
+import urllib.request
+
+BASE = "https://www.ketaminecc.website/Offsets/api/v1"
+CACHE = pathlib.Path("cache")
+CACHE.mkdir(exist_ok=True)
+
+def get(path: str) -&gt; bytes:
+    request = urllib.request.Request(
+        f"{BASE}/{path}",
+        headers={"User-Agent": "MyLoader/1.0 (+https://example.com)"},
+    )
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return response.read()
+
+def load_game(slug: str) -&gt; dict:
+    latest_path = CACHE / f"{slug}.latest.json"
+    offsets_path = CACHE / f"{slug}.offsets.json"
+
+    latest = json.loads(get(f"games/{slug}/latest.json"))
+
+    if offsets_path.exists() and latest_path.exists():
+        cached = json.loads(latest_path.read_text("utf-8"))
+        if cached.get("sha256") == latest["sha256"]:
+            return json.loads(offsets_path.read_text("utf-8"))
+
+    raw = get(latest["urls"]["offsets"])
+    if hashlib.sha256(raw).hexdigest() != latest["sha256"]:
+        raise RuntimeError("checksum mismatch; keeping the last known-good dump")
+
+    data = json.loads(raw)
+    offsets_path.write_bytes(raw)
+    latest_path.write_text(json.dumps(latest, indent=2), "utf-8")
+    return data
+
+cs2 = load_game("cs2")</code></pre></div>
+        <h3>C++ lookup</h3>
+        <p>After downloading both files and verifying the checksum:</p>
+        <div class="api-code"><pre><code>#include &lt;nlohmann/json.hpp&gt;
+#include &lt;optional&gt;
+#include &lt;string&gt;
+
+std::optional&lt;std::string&gt; find_offset(const nlohmann::json&amp; dump,
+                                       const std::string&amp; sectionKey,
+                                       const std::string&amp; fieldName) {
+  for (const auto&amp; section : dump.at("sections")) {
+    if (section.at("key").get&lt;std::string&gt;() != sectionKey) continue;
+    const auto&amp; offsets = section.at("offsets");
+    auto it = offsets.find(fieldName);
+    if (it != offsets.end()) return it-&gt;get&lt;std::string&gt;();
+  }
+  return std::nullopt;
+}
+
+// auto dump = nlohmann::json::parse(offsetsBody);
+// auto vm = find_offset(dump, "client.dll", "dwViewMatrix");
+// if (vm) auto address = std::stoull(*vm, nullptr, 16);</code></pre></div>
+      </section>
+
+      <section class="api-section" id="caching">
+        <h2>Caching and polling</h2>
+        <p>
+          GitHub Pages serves the API through its CDN with
+          <code>Cache-Control: max-age=600</code>, <code>ETag</code>, and
+          <code>Last-Modified</code> headers.
+        </p>
+        <ul>
+          <li>Poll <code>latest.json</code>, not the full dump. It is under 1 KB.</li>
+          <li>Wait at least 10 minutes between polls; 15 is plenty. The API itself is rebuilt about every 30 minutes.</li>
+          <li>Send <code>If-None-Match: &lt;etag&gt;</code>. A <code>304 Not Modified</code> has no body.</li>
+          <li>Download <code>offsets.json</code> only when <code>sha256</code> changed.</li>
+          <li>Use exponential backoff on 5xx or network errors.</li>
+          <li>Send a descriptive <code>User-Agent</code>. No API key is required.</li>
+        </ul>
+        <div class="api-code api-code--tight"><pre><code># ETAG comes from the previous response headers
+curl -sS -H "If-None-Match: $ETAG" \
+  "$BASE/games/cs2/latest.json"</code></pre></div>
+      </section>
+
+      <section class="api-section" id="coverage">
+        <h2>Coverage</h2>
+        <p>
+          The API currently publishes 15 titles. Upstream mirrors update on different schedules, so use
+          <code>updatedAt</code> to show data age rather than assuming a patch is live instantly. New
+          games appear in <code>index.json</code> automatically once their mirror is published.
+        </p>
+        <table class="api-table">
+          <thead>
+            <tr><th>Slug</th><th>Game</th><th>Source</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="api/v1/games/rust/latest.json"><code>rust</code></a></td><td>Rust</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/cs2/latest.json"><code>cs2</code></a></td><td>Counter-Strike 2</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/valorant/latest.json"><code>valorant</code></a></td><td>Valorant</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/apex/latest.json"><code>apex</code></a></td><td>Apex Legends</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/fortnite/latest.json"><code>fortnite</code></a></td><td>Fortnite</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/deadlock/latest.json"><code>deadlock</code></a></td><td>Deadlock</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/fivem/latest.json"><code>fivem</code></a></td><td>FiveM (GTA V)</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/roblox/latest.json"><code>roblox</code></a></td><td>Roblox (external)</td><td>imtheo</td></tr>
+            <tr><td><a href="api/v1/games/roblox-internal/latest.json"><code>roblox-internal</code></a></td><td>Roblox (internal)</td><td>JustValkz</td></tr>
+            <tr><td><a href="api/v1/games/overwatch2/latest.json"><code>overwatch2</code></a></td><td>Overwatch 2</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/bloodstrike/latest.json"><code>bloodstrike</code></a></td><td>Blood Strike</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/robrun/latest.json"><code>robrun</code></a></td><td>Rob Run</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/dayz/latest.json"><code>dayz</code></a></td><td>DayZ</td><td>dayz-data</td></tr>
+            <tr><td><a href="api/v1/games/retrac/latest.json"><code>retrac</code></a></td><td>Retrac</td><td>KittyHook</td></tr>
+            <tr><td><a href="api/v1/games/wardogs/latest.json"><code>wardogs</code></a></td><td>Wardogs</td><td>KittyHook</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="api-section" id="versioning">
+        <h2>Versioning and etiquette</h2>
+        <ul>
+          <li>The URL is versioned (<code>/v1</code>). Breaking changes ship as <code>/v2</code>; v1 stays available while clients migrate.</li>
+          <li>Additive fields can appear in v1. Ignore unknown keys.</li>
+          <li>Key fields by full path, not array index. Section order can change between dumps.</li>
+          <li>The API is free and unauthenticated. Poll only the games you ship, and do not proxy or resell the service.</li>
+          <li>Offsets are reference data, not a guarantee. Verify values against the game build you target and keep a last known-good copy.</li>
+        </ul>
+        <p>
+          The full Markdown reference is in
+          <a href="https://github.com/Ketaminecc/Offsets/blob/main/API.md">API.md</a>.
+          The live catalog is always at
+          <a href="api/v1/index.json"><code>api/v1/index.json</code></a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <span>Ketamine.cc &mdash; offsets are reference data</span>
+      <nav aria-label="Site">
+        <a href="index.html">Games</a>
+        <a href="api.html">Offsets API</a>
+        <a href="https://www.ketaminecc.website/">Shop</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

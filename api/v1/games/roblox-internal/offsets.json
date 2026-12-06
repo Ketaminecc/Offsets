@@ -1,0 +1,493 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "roblox-internal",
+  "name": "Roblox (Internal)",
+  "build": "version-a6be0dc9d0dd480e",
+  "updatedAt": "2026-12-01T03:05:00Z",
+  "engine": "Roblox",
+  "source": "justvalkz",
+  "offsetCount": 275,
+  "numericCount": 261,
+  "sectionCount": 29,
+  "sections": [
+    {
+      "key": "Core",
+      "title": "Core",
+      "pathPrefix": "Core.",
+      "offsets": {
+        "CastArgs": "0x3F93510",
+        "FireTouchInterest": "0xA566E0",
+        "GetCapabilities": "0x1CA46D0",
+        "GetCurrentThreadIdentity": "0x40D2A40",
+        "GetIdentityStruct": "0x4170",
+        "GetLuaState": "0x72CB60",
+        "GetProperty": "0x1CA2B00",
+        "Impersonator": "0x2C608B0",
+        "KTable": "0x7FAF260",
+        "LuaVM_Load": "0x4021B10",
+        "Luau_Execute": "0x26BDA30",
+        "NewInstance": "0x4A66850",
+        "OpCodeLookupTable": "0x6D45820",
+        "Print": "0x1C68FE0",
+        "PushInstance": "0x4013BA0",
+        "ScriptContextResume": "0x40CBD40",
+        "epochTime": "0x4781D40",
+        "get_tss_data": "0x4170",
+        "loadsafe": "0x206F5D0",
+        "luavm__load": "0x40D2498"
+      }
+    },
+    {
+      "key": "TaskScheduler",
+      "title": "TaskScheduler",
+      "pathPrefix": "TaskScheduler.",
+      "offsets": {
+        "RawScheduler": "0x8F17A58",
+        "TaskCancel": "0x41876F0",
+        "TaskDefer": "0x4186980",
+        "TaskDelay": "0x4187180",
+        "TaskDesynchronize": "0x4185DB0",
+        "TaskSchedulerTargetFps": "0x80993C8",
+        "TaskSpawn": "0x4186E10",
+        "TaskSynchronize": "0x41859A0",
+        "TaskWait": "0x4187480"
+      }
+    },
+    {
+      "key": "Luau",
+      "title": "Luau",
+      "pathPrefix": "Luau.",
+      "offsets": {
+        "LuaH_dummynode": "0x62F6EC8",
+        "LuaO_nilobject": "0x62F7418",
+        "luaB_error": "0x26E6810",
+        "luaB_gcinfo": "0x26EA470",
+        "luaB_getfenv": "0x26E7E70",
+        "luaB_getmetatable": "0x26E7250",
+        "luaB_print": "0x26E63C0",
+        "luaB_rawequal": "0x26E8160",
+        "luaB_rawget": "0x26E8270",
+        "luaB_rawlen": "0x26EA3D0",
+        "luaB_rawset": "0x26E87C0",
+        "luaB_select": "0x26EBBF0",
+        "luaB_setfenv": "0x26E7F30",
+        "luaB_setmetatable": "0x26E73D0",
+        "luaB_tonumber": "0x26E6490",
+        "luaB_tostring": "0x26ECA00",
+        "luaB_type": "0x26EA490",
+        "luaB_typeof": "0x26EAA90",
+        "luaC_step": "0x26BC760",
+        "luaD_throw": "0x26ADAD0",
+        "lua_pcall": "0x26B8F80"
+      }
+    },
+    {
+      "key": "Globals",
+      "title": "Globals",
+      "pathPrefix": "Globals.",
+      "offsets": {
+        "BytecodeSignSeedPtr": "0x7981C58",
+        "FFlagListPointer": "0x876CCC8",
+        "FakeDataModelPointer": "0x8D06600",
+        "IdentityPtr": "0x8051178",
+        "VmLoadTimerTls": "0x8386220"
+      }
+    },
+    {
+      "key": "Input",
+      "title": "Input",
+      "pathPrefix": "Input.",
+      "offsets": {
+        "FireMouseClick": "0x3AC4300",
+        "FireMouseHoverEnter": "0x3AC58F0",
+        "FireMouseHoverLeave": "0x3AC5A90",
+        "FireProximityPrompt": "0x309BD00",
+        "FireRightMouseClick": "0x3AC44A0"
+      }
+    },
+    {
+      "key": "Connection",
+      "title": "Connection",
+      "pathPrefix": "Connection.",
+      "offsets": {
+        "DisconnectConnection": "0x337D430"
+      }
+    },
+    {
+      "key": "Crash",
+      "title": "Crash",
+      "pathPrefix": "Crash.",
+      "offsets": {
+        "FLogHook": "0x876CDA0",
+        "RBXCrash": "0x876CD90"
+      }
+    },
+    {
+      "key": "Hyperion",
+      "title": "Hyperion",
+      "pathPrefix": "Hyperion.",
+      "offsets": {
+        "decrypted_image_size": "0x94cb000",
+        "image_size": "0x94c2000",
+        "original_entry": "0x94c0004",
+        "restored_entry": "0x5fcc090",
+        "text_rva": "0x1000",
+        "text_bytes": "0x6616800",
+        "payload_text": "0x6616800",
+        "pad_bytes": "0x200",
+        "unwind_rva": "0x8fcf000",
+        "unwind_count": "0x43b52",
+        "lua_rva": "0x42d3c00",
+        "png_rva": "0x49dde92",
+        "identity_rva": "0x2f0fc10",
+        "tray_spawn": "0x7a9a32",
+        "tray_close": "0x76b8d8",
+        "tray_close_target": "0x76b9da",
+        "mux_rva": "0x865d9d8",
+        "proxy_rva": "0x8328be8",
+        "payload_size": "0x6942fe0"
+      }
+    },
+    {
+      "key": "Luau Encryption",
+      "title": "Luau Encryption",
+      "pathPrefix": "Luau Encryption.",
+      "offsets": {
+        "CLOSURE_CONT_ENC": "vmval4",
+        "LSTATE_STACKSIZE_ENC": "vmval2",
+        "PROTO_ABSLINEINFO_ENC": "vmval1",
+        "PROTO_DEBUGINSN_ENC": "vmval1",
+        "PROTO_DEBUGNAME_ENC": "vmval4",
+        "PROTO_LINEINFO_ENC": "vmval3",
+        "PROTO_LOCVARS_ENC": "vmval3",
+        "PROTO_SOURCE_ENC": "vmval1",
+        "PROTO_TYPEINFO_ENC": "vmval2",
+        "PROTO_UPVALUES_ENC": "vmval4",
+        "PROTO_USERDATA_ENC": "vmval2",
+        "TSTRING_HASH_ENC": "vmval4",
+        "UDATA_META_ENC": "vmval4",
+        "CLOSURE_DEBUGNAME_DEPRECATED_ENC": "vmval2"
+      }
+    },
+    {
+      "key": "Luau.Proto",
+      "title": "Luau.Proto",
+      "pathPrefix": "Luau.Proto.",
+      "offsets": {
+        "maxstacksize": "0x3",
+        "numparams": "0x4",
+        "is_vararg": "0x5",
+        "flags": "0x6",
+        "nups": "0x7",
+        "abslineinfo": "0x8",
+        "p": "0x10",
+        "debugname": "0x18",
+        "codeentry": "0x20",
+        "userdata": "0x28",
+        "debuginsn": "0x30",
+        "source": "0x40",
+        "locvars": "0x48",
+        "upvalues": "0x50",
+        "execdata": "0x60",
+        "k": "0x70",
+        "code": "0x78",
+        "lineinfo": "0x88",
+        "typeinfo": "0x90",
+        "sizetypeinfo": "0x98",
+        "linegaplog2": "0x9C",
+        "sizelineinfo": "0xA0",
+        "sizelocvars": "0xA4",
+        "linedefined": "0xA8",
+        "sizecode": "0xAC",
+        "bytecodeid": "0xB0",
+        "sizep": "0xB4",
+        "sizek": "0xB8",
+        "sizeupvalues": "0xBC",
+        "feedbackvec": "0xC0",
+        "feedbackvecsize": "0xC8",
+        "funid": "0xCC",
+        "optimized": "0xD0",
+        "cost": "0xE0"
+      }
+    },
+    {
+      "key": "Luau.TString",
+      "title": "Luau.TString",
+      "pathPrefix": "Luau.TString.",
+      "offsets": {
+        "atomflag": "0x4",
+        "atom": "0x6",
+        "next": "0x8",
+        "hash": "0x10",
+        "len": "0x14",
+        "data": "0x18"
+      }
+    },
+    {
+      "key": "Luau.Udata",
+      "title": "Luau.Udata",
+      "pathPrefix": "Luau.Udata.",
+      "offsets": {
+        "tag": "0x3",
+        "len": "0x4",
+        "metatable": "0x8",
+        "data": "0x10"
+      }
+    },
+    {
+      "key": "Luau.stringtable",
+      "title": "Luau.stringtable",
+      "pathPrefix": "Luau.stringtable.",
+      "offsets": {
+        "hash": "0x0",
+        "nuse": "0x8",
+        "size": "0xC"
+      }
+    },
+    {
+      "key": "Luau.TValue",
+      "title": "Luau.TValue",
+      "pathPrefix": "Luau.TValue.",
+      "offsets": {
+        "value": "0x0",
+        "extra": "0x8",
+        "tt": "0xC"
+      }
+    },
+    {
+      "key": "Luau.Closure",
+      "title": "Luau.Closure",
+      "pathPrefix": "Luau.Closure.",
+      "offsets": {
+        "stacksize": "0x3",
+        "nupvalues": "0x4",
+        "preload": "0x5",
+        "isC": "0x6",
+        "gclist": "0x8",
+        "env": "0x10"
+      }
+    },
+    {
+      "key": "Luau.LuaTable",
+      "title": "Luau.LuaTable",
+      "pathPrefix": "Luau.LuaTable.",
+      "offsets": {
+        "tmcache": "0x3",
+        "lsizenode": "0x4",
+        "readonly": "0x5",
+        "safeenv": "0x6",
+        "sizearray": "0x8",
+        "metatable": "0x10",
+        "gclist": "0x18",
+        "array": "0x20",
+        "node": "0x28"
+      }
+    },
+    {
+      "key": "Luau.LuaNode",
+      "title": "Luau.LuaNode",
+      "pathPrefix": "Luau.LuaNode.",
+      "offsets": {
+        "val": "0x0",
+        "key": "0x10"
+      }
+    },
+    {
+      "key": "Luau.CallInfo",
+      "title": "Luau.CallInfo",
+      "pathPrefix": "Luau.CallInfo.",
+      "offsets": {
+        "p": "0x0",
+        "func": "0x8",
+        "base": "0x10",
+        "top": "0x18",
+        "savedpc": "0x20",
+        "nresults": "0x28",
+        "flags": "0x2C"
+      }
+    },
+    {
+      "key": "Luau.lua_State",
+      "title": "Luau.lua_State",
+      "pathPrefix": "Luau.lua_State.",
+      "offsets": {
+        "status": "0x3",
+        "activememcat": "0x4",
+        "isactive": "0x5",
+        "singlestep": "0x6",
+        "gclist": "0x8",
+        "stacksize": "0x10",
+        "size_ci": "0x14",
+        "end_ci": "0x18",
+        "base_ci": "0x20",
+        "namecall": "0x28",
+        "nCcalls": "0x30",
+        "baseCcalls": "0x32",
+        "finalizers": "0x38",
+        "openupval": "0x40",
+        "userdata": "0x48",
+        "gt": "0x50",
+        "ci": "0x58",
+        "stack_last": "0x60",
+        "global": "0x68",
+        "stack": "0x70",
+        "base": "0x78",
+        "top": "0x80"
+      }
+    },
+    {
+      "key": "Luau.lua_Callbacks",
+      "title": "Luau.lua_Callbacks",
+      "pathPrefix": "Luau.lua_Callbacks.",
+      "offsets": {
+        "userdata": "0x0"
+      }
+    },
+    {
+      "key": "Luau.lua_Page",
+      "title": "Luau.lua_Page",
+      "pathPrefix": "Luau.lua_Page.",
+      "offsets": {
+        "listprev": "0x0",
+        "listnext": "0x8",
+        "prev": "0x10",
+        "next": "0x18",
+        "pageSize": "0x20",
+        "blockSize": "0x24",
+        "freeList": "0x28",
+        "freeNext": "0x30",
+        "busyBlocks": "0x38",
+        "padding": "0x3C"
+      }
+    },
+    {
+      "key": "Luau.lua_Debug",
+      "title": "Luau.lua_Debug",
+      "pathPrefix": "Luau.lua_Debug.",
+      "offsets": {
+        "isvararg": "0x2",
+        "linedefined": "0x4",
+        "bytecodeid": "0x8",
+        "protoid": "0xC",
+        "currentline": "0x10",
+        "userdata": "0x18",
+        "short_src": "0x20",
+        "what": "0x28",
+        "name": "0x30",
+        "source": "0x38",
+        "ssbuf": "0x40"
+      }
+    },
+    {
+      "key": "Luau.UpVal",
+      "title": "Luau.UpVal",
+      "pathPrefix": "Luau.UpVal.",
+      "offsets": {
+        "v": "0x8"
+      }
+    },
+    {
+      "key": "Luau.global_State",
+      "title": "Luau.global_State",
+      "pathPrefix": "Luau.global_State.",
+      "offsets": {
+        "strt": "0x10",
+        "frealloc": "0x20",
+        "ud": "0x28",
+        "GCthreshold": "0x30",
+        "totalbytes": "0x38",
+        "gray": "0x40",
+        "weak": "0x48",
+        "grayagain": "0x50",
+        "currentwhite": "0x58",
+        "gcdisabled": "0x59",
+        "gcstate": "0x5A",
+        "gcgoal": "0x5C",
+        "gcstepmul": "0x60",
+        "gcstepsize": "0x64",
+        "freepages": "0x68",
+        "allgcopages": "0x1A8",
+        "freegcopages": "0x1B0",
+        "mainthread": "0x2F0",
+        "sweepgcopage": "0x300",
+        "uvhead": "0x308",
+        "mt": "0x330",
+        "ttname": "0x440",
+        "pseudotemp": "0x608",
+        "registry": "0x618",
+        "registryfree": "0x628",
+        "cb": "0x630",
+        "rngstate": "0x6C0",
+        "udatadirect": "0x930",
+        "memcatbytes": "0x3848",
+        "udatamark": "0x4448",
+        "weakregistry": "0x4C48",
+        "weakregistryfree": "0x4C58",
+        "weakregistrytop": "0x4C5C",
+        "embeddergc": "0x4C60",
+        "lightuserdataname": "0x4C68",
+        "builtinPcall": "0x5478",
+        "builtinXpcall": "0x5480",
+        "ptrenckeynew": "0x5488",
+        "ptrencactive": "0x54C8",
+        "gcstats": "0x54D0",
+        "lastprotoid": "0x5588",
+        "lastclassid": "0x558C",
+        "gcmetrics": "0x5590"
+      }
+    },
+    {
+      "key": "Luau.SharedThreads",
+      "title": "Luau.SharedThreads",
+      "pathPrefix": "Luau.SharedThreads.",
+      "offsets": {
+        "count": "0x0",
+        "head": "0x8"
+      }
+    },
+    {
+      "key": "Luau.Shared",
+      "title": "Luau.Shared",
+      "pathPrefix": "Luau.Shared.",
+      "offsets": {
+        "threadCount": "0x0",
+        "scriptContext": "0x8",
+        "allThreads": "0x20"
+      }
+    },
+    {
+      "key": "Luau.Identity",
+      "title": "Luau.Identity",
+      "pathPrefix": "Luau.Identity.",
+      "offsets": {
+        "type": "0x0",
+        "assetId": "0x8"
+      }
+    },
+    {
+      "key": "Luau.RobloxExtraSpace",
+      "title": "Luau.RobloxExtraSpace",
+      "pathPrefix": "Luau.RobloxExtraSpace.",
+      "offsets": {
+        "next": "0x0",
+        "_container": "0x8",
+        "prev": "0x10",
+        "shared": "0x18",
+        "identity": "0x30",
+        "capabilities": "0x48",
+        "script": "0x68",
+        "actor": "0x78",
+        "InstanceDefiningCapabilities": "0x88"
+      }
+    },
+    {
+      "key": "Luau.SharedExtraSpace",
+      "title": "Luau.SharedExtraSpace",
+      "pathPrefix": "Luau.SharedExtraSpace.",
+      "offsets": {
+        "ScriptContext": "0x8"
+      }
+    }
+  ]
+}

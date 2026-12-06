@@ -1,0 +1,42 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "bloodstrike",
+  "name": "Blood Strike",
+  "build": "13914896",
+  "updatedAt": "2026-11-22T23:10:00.000Z",
+  "engine": "",
+  "source": "kittyhook",
+  "offsetCount": 20,
+  "numericCount": 20,
+  "sectionCount": 1,
+  "sections": [
+    {
+      "key": "general",
+      "title": "General",
+      "pathPrefix": "",
+      "offsets": {
+        "kEngine": "0x80D5980",
+        "kGlobalActorManager": "0x8B03DA8",
+        "kComponentVtable": "0x559B8F8",
+        "kPyIEntityType": "0x79A0060",
+        "kEngineGameplay": "0x58",
+        "kGameplayClient": "0x58",
+        "kClientCamera": "0xD88",
+        "kClientLocalEntity": "0xDD8",
+        "kActorListBegin": "0x38",
+        "kActorListEnd": "0x40",
+        "kActorSubCompLink": "0x1A8",
+        "kSubCompOffset": "0x8",
+        "kComponentEntity": "0x40",
+        "kComponentActor": "0xE8",
+        "kComponentPhySpace": "0x410",
+        "kCameraPosition": "0x7C",
+        "kCameraBasis": "0x41C",
+        "kCameraFov": "0x454",
+        "kEntityPosition": "0x7C",
+        "kEntityMask": "0x3E0"
+      }
+    }
+  ]
+}

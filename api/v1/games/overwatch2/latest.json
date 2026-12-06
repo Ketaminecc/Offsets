@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "overwatch2",
+  "name": "Overwatch 2",
+  "build": "v2.14.0.0 (Latest Patch)",
+  "updatedAt": "2026-11-21T19:30:15.664Z",
+  "engine": "Tank Engine / Blizzard ECS",
+  "source": "kittyhook",
+  "offsetCount": 26,
+  "numericCount": 26,
+  "sectionCount": 6,
+  "sha256": "bab00fdc39054341f8ea76d0f5fa19881e7c19464bf8fab0aab671ad9c4ad417",
+  "size": 1989,
+  "urls": {
+    "offsets": "games/overwatch2/offsets.json"
+  }
+}

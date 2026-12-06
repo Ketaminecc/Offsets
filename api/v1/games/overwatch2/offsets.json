@@ -1,0 +1,83 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "overwatch2",
+  "name": "Overwatch 2",
+  "build": "v2.14.0.0 (Latest Patch)",
+  "updatedAt": "2026-11-21T19:30:15.664Z",
+  "engine": "Tank Engine / Blizzard ECS",
+  "source": "kittyhook",
+  "offsetCount": 26,
+  "numericCount": 26,
+  "sectionCount": 6,
+  "sections": [
+    {
+      "key": "Globals",
+      "title": "Globals",
+      "pathPrefix": "Globals.",
+      "offsets": {
+        "Address_viewmatrix_base": "0x38DC230",
+        "Address_entity_base": "0x3935908",
+        "GlobalAdmin": "0x38DC230",
+        "EntityAdmin": "0x3935908",
+        "LiveGameAdmin": "0x3935908"
+      }
+    },
+    {
+      "key": "ViewMatrix",
+      "title": "ViewMatrix",
+      "pathPrefix": "ViewMatrix.",
+      "offsets": {
+        "Offset_EncryptedPtr1": "0x5C0",
+        "Offset_EncryptedPtr2": "0x48",
+        "Offset_View_Sub": "0x140",
+        "Offset_Proj_Sub": "0xB0"
+      }
+    },
+    {
+      "key": "Components",
+      "title": "Components",
+      "pathPrefix": "Components.",
+      "offsets": {
+        "TYPE_VELOCITY": "0x1",
+        "TYPE_TEAM": "0x2",
+        "TYPE_STAT": "0x3",
+        "TYPE_MODEL": "0x4",
+        "TYPE_HEALTH": "0x5",
+        "TYPE_OUTLINE": "0x6",
+        "TYPE_SKILL": "0x7",
+        "TYPE_HERO_ID": "0x8"
+      }
+    },
+    {
+      "key": "HealthComponent",
+      "title": "HealthComponent",
+      "pathPrefix": "HealthComponent.",
+      "offsets": {
+        "CurrentHealth": "0xE0",
+        "MaxHealth": "0xDC",
+        "Armor": "0xE4",
+        "Barrier": "0xE8"
+      }
+    },
+    {
+      "key": "ModelComponent",
+      "title": "ModelComponent",
+      "pathPrefix": "ModelComponent.",
+      "offsets": {
+        "BoneArray": "0x20",
+        "BoneCount": "0x28",
+        "Position": "0x50",
+        "Rotation": "0x60"
+      }
+    },
+    {
+      "key": "TeamComponent",
+      "title": "TeamComponent",
+      "pathPrefix": "TeamComponent.",
+      "offsets": {
+        "TeamID": "0x2C"
+      }
+    }
+  ]
+}

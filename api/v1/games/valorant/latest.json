@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "valorant",
+  "name": "Valorant",
+  "build": "01-12 Dump",
+  "updatedAt": "2026-12-02T22:47:54.821646+00:00",
+  "engine": "Unreal Engine 4",
+  "source": "kittyhook",
+  "offsetCount": 418,
+  "numericCount": 418,
+  "sectionCount": 1,
+  "sha256": "ab65c48d90e8a925a4f0049face9abb731aca3fc025074e5459eb0f4cc84b0e7",
+  "size": 19834,
+  "urls": {
+    "offsets": "games/valorant/offsets.json"
+  }
+}

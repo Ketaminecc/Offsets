@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "bloodstrike",
+  "name": "Blood Strike",
+  "build": "13914896",
+  "updatedAt": "2026-11-22T23:10:00.000Z",
+  "engine": "",
+  "source": "kittyhook",
+  "offsetCount": 20,
+  "numericCount": 20,
+  "sectionCount": 1,
+  "sha256": "253e373107f78fd8a6b9131abd2ba58e1ff053d67d526ab29d5dc45b8e4c0501",
+  "size": 1123,
+  "urls": {
+    "offsets": "games/bloodstrike/offsets.json"
+  }
+}

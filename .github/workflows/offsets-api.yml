@@ -1,0 +1,68 @@
+name: Build offsets API
+
+on:
+  schedule:
+    # Rebuild from the committed mirrors twice an hour. The mirror workflows
+    # commit with GITHUB_TOKEN, which does not trigger push workflows, so this
+    # schedule is the reliable hand-off between mirror updates and the API.
+    - cron: "7,37 * * * *"
+  push:
+    paths:
+      - ".github/workflows/offsets-api.yml"
+      - ".github/scripts/build_offsets_api.js"
+      - "assets/js/api.js"
+      - "assets/js/config.js"
+      - "data/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: offsets-api
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build API
+        run: node .github/scripts/build_offsets_api.js
+
+      - name: Publish API
+        id: publish
+        shell: bash
+        run: |-
+          set -euo pipefail
+          if git diff --quiet -- api/v1; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "API is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add api/v1
+          git commit -m "Update offsets API"
+          if ! git push; then
+            git pull --rebase origin main
+            git push
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Pages deployment
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

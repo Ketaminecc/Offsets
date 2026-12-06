@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "rust",
+  "name": "Rust",
+  "build": "27149536",
+  "updatedAt": "2026-11-25T11:33:53.802364+00:00",
+  "engine": "",
+  "source": "kittyhook",
+  "offsetCount": 490,
+  "numericCount": 490,
+  "sectionCount": 80,
+  "sha256": "fec9ceef4a814eb6b9e2d3317d087b723a59a80378bead3c0c6ca5c6a65ea7e8",
+  "size": 27743,
+  "urls": {
+    "offsets": "games/rust/offsets.json"
+  }
+}

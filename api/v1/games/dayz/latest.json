@@ -1,0 +1,18 @@
+{
+  "api": "ketamine-offsets",
+  "schemaVersion": 1,
+  "slug": "dayz",
+  "name": "DayZ",
+  "build": "1.29.163709",
+  "updatedAt": "2026-10-04T18:57:03Z",
+  "engine": "Enfusion",
+  "source": "dayz-data",
+  "offsetCount": 203,
+  "numericCount": 198,
+  "sectionCount": 4,
+  "sha256": "2a6e4e71b11c65cc2ed53a6e6dc999a565a750d1873e473e9a678cf664e25144",
+  "size": 9494,
+  "urls": {
+    "offsets": "games/dayz/offsets.json"
+  }
+}
