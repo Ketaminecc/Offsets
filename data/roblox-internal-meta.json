@@ -2,14 +2,14 @@
   "source": "https://github.com/JustValkz/Offsets",
   "upstream": "JustValkz/Offsets",
   "kind": "internal",
-  "build": "version-a6be0dc9d0dd480e",
-  "updatedAt": "2026-12-01T03:05:00Z",
-  "count": 275,
+  "build": "version-70bb79661b974de9",
+  "updatedAt": "2026-12-08T21:14:00Z",
+  "count": 274,
   "dumper": "Valkz Dumper 1.0",
   "components": {
     "executor": 63,
     "hyperion": 19,
     "luauStructs": 179,
-    "luauEncryption": 14
+    "luauEncryption": 13
   }
 }
