@@ -3,14 +3,14 @@
   "schemaVersion": 1,
   "slug": "fortnite",
   "name": "Fortnite",
-  "build": "44.00-CL-61084164",
-  "updatedAt": "2026-12-06T06:05:19Z",
+  "build": "44.00-CL-61384392",
+  "updatedAt": "2026-12-09T23:44:39Z",
   "engine": "Unreal Engine 5",
   "offsetCount": 73,
   "numericCount": 73,
   "sectionCount": 6,
-  "sha256": "db53d01f603f1231e58d91d2e172db0ab86cdcb1b80a4e0e24dbd418eb8eb979",
-  "size": 3550,
+  "sha256": "a9af9c83857225f8ec6a5d44442c04ec082f30b81a425a73834b244256eaca9d",
+  "size": 3549,
   "urls": {
     "offsets": "games/fortnite/offsets.json"
   }
