@@ -3,13 +3,13 @@
   "schemaVersion": 1,
   "slug": "roblox-internal",
   "name": "Roblox (Internal)",
-  "build": "version-70bb79661b974de9",
-  "updatedAt": "2026-12-08T21:14:00Z",
+  "build": "version-dd5930ab197f4590",
+  "updatedAt": "2026-12-17T02:40:00Z",
   "engine": "Roblox",
   "offsetCount": 274,
   "numericCount": 261,
   "sectionCount": 29,
-  "sha256": "6f02e95790494ba27fc25dfd2c26760efeb3990e1a0787be1e5b906c21612957",
+  "sha256": "8b486195f7e6e48da4db0bef2fa65a5d127bd131538ebf3c426e4608792683e6",
   "size": 12748,
   "urls": {
     "offsets": "games/roblox-internal/offsets.json"
