@@ -2,7 +2,7 @@
   "api": "ketamine-offsets",
   "schemaVersion": 1,
   "docs": "https://www.ketaminecc.website/Offsets/api.html",
-  "asOf": "2026-12-17T02:40:00Z",
+  "asOf": "2026-12-18T00:26:00Z",
   "gameCount": 15,
   "games": [
     {
@@ -136,13 +136,13 @@
     {
       "slug": "roblox-internal",
       "name": "Roblox (Internal)",
-      "build": "version-dd5930ab197f4590",
-      "updatedAt": "2026-12-17T02:40:00Z",
+      "build": "version-43c2aca1168645f1",
+      "updatedAt": "2026-12-18T00:26:00Z",
       "engine": "Roblox",
       "offsetCount": 274,
       "numericCount": 261,
       "sectionCount": 29,
-      "sha256": "8b486195f7e6e48da4db0bef2fa65a5d127bd131538ebf3c426e4608792683e6",
+      "sha256": "df86c5fe6dfa4bce3c32e793423b9eeab05f107a395efd884c5dd79f31b04d65",
       "size": 12748,
       "urls": {
         "offsets": "games/roblox-internal/offsets.json",
