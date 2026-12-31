@@ -3,8 +3,8 @@
   "schemaVersion": 1,
   "slug": "roblox-internal",
   "name": "Roblox (Internal)",
-  "build": "version-c1f9d027352b4852",
-  "updatedAt": "2026-12-19T14:38:00Z",
+  "build": "version-dad5a61e875c45b3",
+  "updatedAt": "2026-12-31T18:18:00Z",
   "engine": "Roblox",
   "offsetCount": 274,
   "numericCount": 261,
@@ -15,26 +15,26 @@
       "title": "Core",
       "pathPrefix": "Core.",
       "offsets": {
-        "CastArgs": "0x3F93510",
-        "FireTouchInterest": "0xA566E0",
-        "GetCapabilities": "0x1CA46D0",
-        "GetCurrentThreadIdentity": "0x40D2A40",
-        "GetIdentityStruct": "0x4170",
-        "GetLuaState": "0x751F90",
-        "GetProperty": "0x1CA2B00",
-        "Impersonator": "0x2C608B0",
-        "KTable": "0x7FAF260",
-        "LuaVM_Load": "0x4021B10",
-        "Luau_Execute": "0x26BDA30",
-        "NewInstance": "0x4D92CC0",
-        "OpCodeLookupTable": "0x6D45820",
-        "Print": "0x1C68FE0",
-        "PushInstance": "0x4013BA0",
-        "ScriptContextResume": "0x40CBD40",
-        "epochTime": "0x4781D40",
-        "get_tss_data": "0x4170",
-        "loadsafe": "0x21A70D0",
-        "luavm__load": "0x40D2498"
+        "CastArgs": "0x1F67860",
+        "FireTouchInterest": "0x155F5D0",
+        "GetCapabilities": "0x1DED120",
+        "GetCurrentThreadIdentity": "0x8B00",
+        "GetIdentityStruct": "0x8840",
+        "GetLuaState": "0x2019290",
+        "GetProperty": "0x1DEB490",
+        "Impersonator": "0x1DED290",
+        "KTable": "0x8A64AC0",
+        "LuaVM_Load": "0x200D860",
+        "Luau_Execute": "0x24F8270",
+        "NewInstance": "0x20C32B0",
+        "OpCodeLookupTable": "0x77EAA60",
+        "Print": "0x1DA7D10",
+        "PushInstance": "0x1FFDC50",
+        "ScriptContextResume": "0x20EA610",
+        "epochTime": "0x4F98FB0",
+        "get_tss_data": "0x8840",
+        "loadsafe": "0x24E5D10",
+        "luavm__load": "0x200D860"
       }
     },
     {
@@ -42,15 +42,15 @@
       "title": "TaskScheduler",
       "pathPrefix": "TaskScheduler.",
       "offsets": {
-        "RawScheduler": "0x939D9E8",
-        "TaskCancel": "0x41876F0",
-        "TaskDefer": "0x4186980",
-        "TaskDelay": "0x4187180",
-        "TaskDesynchronize": "0x4185DB0",
-        "TaskSchedulerTargetFps": "0x80993C8",
-        "TaskSpawn": "0x4186E10",
-        "TaskSynchronize": "0x41859A0",
-        "TaskWait": "0x4187480"
+        "RawScheduler": "0x939FA88",
+        "TaskCancel": "0x21AD480",
+        "TaskDefer": "0x21AC500",
+        "TaskDelay": "0x21ACEF0",
+        "TaskDesynchronize": "0x21AB7E0",
+        "TaskSchedulerTargetFps": "0x86DDF38",
+        "TaskSpawn": "0x21AC9E0",
+        "TaskSynchronize": "0x21AB2A0",
+        "TaskWait": "0x21AD1F0"
       }
     },
     {
@@ -58,27 +58,27 @@
       "title": "Luau",
       "pathPrefix": "Luau.",
       "offsets": {
-        "LuaH_dummynode": "0x62F6EC8",
-        "LuaO_nilobject": "0x62F7418",
-        "luaB_error": "0x26E6810",
-        "luaB_gcinfo": "0x26EA470",
-        "luaB_getfenv": "0x26E7E70",
-        "luaB_getmetatable": "0x26E7250",
-        "luaB_print": "0x26E63C0",
-        "luaB_rawequal": "0x26E8160",
-        "luaB_rawget": "0x26E8270",
-        "luaB_rawlen": "0x26EA3D0",
-        "luaB_rawset": "0x26E87C0",
-        "luaB_select": "0x26EBBF0",
-        "luaB_setfenv": "0x26E7F30",
-        "luaB_setmetatable": "0x26E73D0",
-        "luaB_tonumber": "0x26E6490",
-        "luaB_tostring": "0x26ECA00",
-        "luaB_type": "0x26EA490",
-        "luaB_typeof": "0x26EAA90",
-        "luaC_step": "0x26BC760",
-        "luaD_throw": "0x26ADAD0",
-        "lua_pcall": "0x26B8F80"
+        "LuaH_dummynode": "0x6C1D1E0",
+        "LuaO_nilobject": "0x6C1D328",
+        "luaB_error": "0x25127A0",
+        "luaB_gcinfo": "0x2515470",
+        "luaB_getfenv": "0x25142B0",
+        "luaB_getmetatable": "0x25136E0",
+        "luaB_print": "0x2512350",
+        "luaB_rawequal": "0x25145A0",
+        "luaB_rawget": "0x25146B0",
+        "luaB_rawlen": "0x25153D0",
+        "luaB_rawset": "0x2514C30",
+        "luaB_select": "0x2517540",
+        "luaB_setfenv": "0x2514370",
+        "luaB_setmetatable": "0x2513870",
+        "luaB_tonumber": "0x2512410",
+        "luaB_tostring": "0x2518030",
+        "luaB_type": "0x2515490",
+        "luaB_typeof": "0x2515F40",
+        "luaC_step": "0x24E26D0",
+        "luaD_throw": "0x24C7B60",
+        "lua_pcall": "0x24C3B40"
       }
     },
     {
@@ -86,10 +86,10 @@
       "title": "Globals",
       "pathPrefix": "Globals.",
       "offsets": {
-        "BytecodeSignSeedPtr": "0x7981C58",
-        "FFlagListPointer": "0x876CCC8",
-        "FakeDataModelPointer": "0x8D06600",
-        "IdentityPtr": "0x8051178",
+        "BytecodeSignSeedPtr": "0x712C170",
+        "FFlagListPointer": "0x8B05B58",
+        "FakeDataModelPointer": "0x940F410",
+        "IdentityPtr": "0x8A94788",
         "VmLoadTimerTls": "0x8386220"
       }
     },
@@ -98,11 +98,11 @@
       "title": "Input",
       "pathPrefix": "Input.",
       "offsets": {
-        "FireMouseClick": "0x3AC4300",
-        "FireMouseHoverEnter": "0x3AC58F0",
-        "FireMouseHoverLeave": "0x3AC5A90",
-        "FireProximityPrompt": "0x309BD00",
-        "FireRightMouseClick": "0x3AC44A0"
+        "FireMouseClick": "0x4731F50",
+        "FireMouseHoverEnter": "0x47334C0",
+        "FireMouseHoverLeave": "0x4733660",
+        "FireProximityPrompt": "0x3B5D480",
+        "FireRightMouseClick": "0x47320F0"
       }
     },
     {
@@ -110,7 +110,7 @@
       "title": "Connection",
       "pathPrefix": "Connection.",
       "offsets": {
-        "DisconnectConnection": "0x337D430"
+        "DisconnectConnection": "0x1FD87F0"
       }
     },
     {
@@ -118,8 +118,8 @@
       "title": "Crash",
       "pathPrefix": "Crash.",
       "offsets": {
-        "FLogHook": "0x876CDA0",
-        "RBXCrash": "0x876CD90"
+        "FLogHook": "0x8B07E08",
+        "RBXCrash": "0x8B07CC8"
       }
     },
     {
@@ -153,19 +153,19 @@
       "title": "Luau Encryption",
       "pathPrefix": "Luau Encryption.",
       "offsets": {
-        "CLOSURE_CONT_ENC": "vmval3",
-        "LSTATE_STACKSIZE_ENC": "vmval1",
-        "PROTO_ABSLINEINFO_ENC": "vmval1",
-        "PROTO_DEBUGINSN_ENC": "vmval2",
+        "CLOSURE_CONT_ENC": "vmval2",
+        "LSTATE_STACKSIZE_ENC": "vmval3",
+        "PROTO_ABSLINEINFO_ENC": "vmval2",
+        "PROTO_DEBUGINSN_ENC": "vmval4",
         "PROTO_DEBUGNAME_ENC": "vmval4",
-        "PROTO_LINEINFO_ENC": "vmval4",
-        "PROTO_LOCVARS_ENC": "vmval2",
-        "PROTO_SOURCE_ENC": "vmval4",
-        "PROTO_TYPEINFO_ENC": "vmval1",
+        "PROTO_LINEINFO_ENC": "vmval2",
+        "PROTO_LOCVARS_ENC": "vmval1",
+        "PROTO_SOURCE_ENC": "vmval3",
+        "PROTO_TYPEINFO_ENC": "vmval4",
         "PROTO_UPVALUES_ENC": "vmval1",
-        "PROTO_USERDATA_ENC": "vmval4",
-        "TSTRING_HASH_ENC": "vmval4",
-        "UDATA_META_ENC": "vmval4"
+        "PROTO_USERDATA_ENC": "vmval2",
+        "TSTRING_HASH_ENC": "vmval1",
+        "UDATA_META_ENC": "vmval1"
       }
     },
     {
